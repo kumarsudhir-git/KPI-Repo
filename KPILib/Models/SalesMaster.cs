@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
@@ -11,6 +11,7 @@ namespace KPILib.Models
         Awaiting_Production = 20,
         In_Production = 30,
         Completed_Closed = 40,
+        Dispatched = 60,
         Cancelled = 999
     }
 
@@ -32,12 +33,12 @@ namespace KPILib.Models
         [Required(ErrorMessage = "Required")]
         public string Instructions { get; set; }
 
-        //[Display(Name = "Status")]
-        //[Editable(allowEdit: false)]
-        //public int SalesStatusID { get; set; }
+        [Display(Name = "Status")]
+        [Editable(allowEdit: false)]
+        public int SalesStatusID { get; set; }
 
-        //[Editable(allowEdit: false)]
-        //public string Status { get; set; }
+        [Editable(allowEdit: false)]
+        public string Status { get; set; }
 
         public int UserID { get; set; }
 
@@ -56,6 +57,8 @@ namespace KPILib.Models
         //public bool SampleRequired { get; set; }
         public string DeliveryAddress { get; set; }
         public string Transporter { get; set; }
+        [Display(Name = "Transportation Charges")]
+        public decimal? TransportationCharge { get; set; }
         [Required(ErrorMessage = "Required")]
         public DateTime? CommittedDate { get; set; }
         public bool IsSalesRateAccess { get; set; }

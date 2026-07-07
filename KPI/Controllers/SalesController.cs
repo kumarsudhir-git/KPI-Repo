@@ -1,4 +1,4 @@
-﻿using KPI.Classes;
+using KPI.Classes;
 using KPI.Filters;
 using KPILib;
 using KPILib.Models;
@@ -202,7 +202,7 @@ namespace KPI.Controllers
             {
                 if (salesSatusMasters.data != null)
                 {
-                    ViewData["SalesStatusID"] = new SelectList(salesSatusMasters.data, "SalesStatusID", "SalesStatus");
+                    ViewData["SalesStatusID"] = new SelectList(GetEditableSalesStatuses(salesSatusMasters.data), "SalesStatusID", "SalesStatus");
                 }
             }
             return PartialView("_SalesLineItems", salesDetails);
@@ -279,6 +279,13 @@ namespace KPI.Controllers
                 ViewBag.Error = "Data provided is not valid";
                 return View("Error");
             }
+        }
+        private static List<SalesStatusMaster> GetEditableSalesStatuses(List<SalesStatusMaster> statuses)
+        {
+            var blockedNames = new[] { "Despatched", "Dispatched", "Partial In Stock", "Partial InStock", "InStock", "In Stock" };
+            return (statuses ?? new List<SalesStatusMaster>())
+                .Where(x => !blockedNames.Any(y => string.Equals(x.SalesStatus, y, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
         }
     }
 }

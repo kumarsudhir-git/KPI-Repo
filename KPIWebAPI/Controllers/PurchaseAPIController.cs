@@ -1,4 +1,4 @@
-﻿using KPILib.Models;
+using KPILib.Models;
 using KPIWebAPI.AuthFilters;
 using KPIWebAPI.Classes;
 using System;
@@ -42,13 +42,15 @@ namespace KPIWebAPI.Controllers
                     o.User = obj.UserMaster.Username;
                     if (!string.IsNullOrEmpty(obj.GST))
                     {
-                        LookUpMaster lookUpMaster = CommonFunctions.GetLookUpMasterDataFromLookupCode(obj.GST);
-                        if (lookUpMaster != null)
-                        {
-                            o.GST = lookUpMaster.LookUpName;
-                        }
-                    }
+                        string[] result = obj.GST.Split(',');
 
+                        var names = result
+                            .Select(item => CommonFunctions.GetLookUpMasterDataFromLookupCode(item))
+                            .Where(lookUpMaster => lookUpMaster != null)
+                            .Select(lookUpMaster => lookUpMaster.LookUpName);
+
+                        o.GST = string.Join(",", names);
+                    }
                     returnValue.data.Add(o);
                 }
 
@@ -210,7 +212,8 @@ namespace KPIWebAPI.Controllers
                 }
                 else
                 {
-                    var o = new KPILib.Models.PurchaseMaster() { LineItems = new List<PurchaseDetails>(), Materials = materials };
+                    var nextPurchaseId = (db.PurchaseMasters.Select(x => (int?)x.PurchaseID).Max() ?? 0) + 1;
+                    var o = new KPILib.Models.PurchaseMaster() { LineItems = new List<PurchaseDetails>(), Materials = materials, PONumber = nextPurchaseId.ToString() };
                     o.LineItems.Add(new PurchaseDetails());
 
                     if (o.LineItems.Count < 5)
@@ -310,6 +313,8 @@ namespace KPIWebAPI.Controllers
                     o.Qty = data.Qty;
                     o.Amount = data.Amount;
                     o.FinalAmount = data.FinalAmount;
+                    o.ClientReferenceNo = data.ClientReferenceNo;
+                    o.TermsOfDelivery = data.TermsOfDelivery;
                     o.Instructions = !string.IsNullOrEmpty(data.Instructions) ? data.Instructions : "";
                     o.PurchaseStatusID = 10;    //Ack Pending
 
@@ -406,6 +411,23 @@ namespace KPIWebAPI.Controllers
             return Json(returnValue);
         }
 
+        private string GetGstDisplayName(string gstCodes)
+        {
+            var codes = string.IsNullOrWhiteSpace(gstCodes)
+                ? new List<string>()
+                : gstCodes.Split(',').Select(x => x.Trim()).Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+            if (codes.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            var lookups = db.LookUpMasters
+                .Where(x => codes.Contains(x.LookUpValue))
+                .ToList()
+                .ToDictionary(x => x.LookUpValue, x => x.LookUpName);
+
+            return string.Join(", ", codes.Select(x => lookups.ContainsKey(x) ? lookups[x] : x));
+        }
         private async Task<string> SendEmail(string TO_NAME, string TO_EMAIL, int PO_ID, Dictionary<string, string> keyValuePairs)
         {
             await Task.Delay(100); // Simulate async work

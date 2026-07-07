@@ -1,4 +1,4 @@
-﻿@using KPI.Classes;
+@using KPI.Classes;
 @using HtmlHelpers.BeginCollectionItem;
 @model KPILib.Models.PurchaseDetails
 
@@ -34,7 +34,7 @@
             <span id="lblQtyBags">@(Model.Qty / @KPILib.ApplicationConstants.RM_CAPACITY_PER_BAG_INKG) </span>
         </td>
         <td>
-            @Html.EditorFor(model => model.Instructions, new { htmlAttributes = new { @class = "form-control" } })
+            @Html.EditorFor(model => model.Instructions, new { htmlAttributes = new { @class = "form-control", @placeholder = "Description" } })
         </td>
         <td>
             <input type="button" value="Delete" class="btn btn-primary btn-sm" onclick="DeleteLineItemRow(this)" />

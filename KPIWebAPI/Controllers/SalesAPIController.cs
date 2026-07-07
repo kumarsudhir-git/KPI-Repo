@@ -1,4 +1,4 @@
-﻿using KPILib.Models;
+using KPILib.Models;
 using KPIWebAPI.AuthFilters;
 using KPIWebAPI.Classes;
 using System;
@@ -33,7 +33,8 @@ namespace KPIWebAPI.Controllers
                     //{
                     //    o.GMS = CommonFunctions.GetLookUpMasterDataFromLookupCode(obj.GMS)?.LookUpName;
                     //}
-                    //o.Status = obj.SalesStatusMaster.SalesStatus;
+                    o.SalesStatusID = obj.SalesStatusID;
+                    o.Status = obj.SalesStatusMaster != null ? obj.SalesStatusMaster.SalesStatus : string.Empty;
                     o.User = obj.UserMaster.Username;
 
                     returnValue.data.Add(o);
@@ -173,7 +174,8 @@ namespace KPIWebAPI.Controllers
                     var o = mapper.Map<SalesMaster, KPILib.Models.SalesMaster>(data);
                     //o.Locations = compLocations;
                     o.Products = products;
-                    //o.Status = data.SalesStatusMaster.SalesStatus;
+                    o.SalesStatusID = data.SalesStatusID;
+                    o.Status = data.SalesStatusMaster != null ? data.SalesStatusMaster.SalesStatus : string.Empty;
                     o.User = data.UserMaster.Username;
                     //o.CompanyLocation = data.CompanyLocationMaster.LocationName;
 
@@ -323,6 +325,7 @@ namespace KPIWebAPI.Controllers
                     o.Rate = data.Rate;
                     //o.SampleRequired = data.SampleRequired;
                     o.Transporter = data.Transporter;
+                    o.TransportationCharge = data.TransportationCharge;
 
                     //o.SalesDetails.Clear();
 

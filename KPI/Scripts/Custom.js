@@ -1,4 +1,4 @@
-﻿$(function () {
+$(function () {
     $.noConflict();
 
     showHideLoader();
@@ -101,57 +101,24 @@ function HideShowGMSInfoTextBox(obj) {
 }
 function IniTializeMultiSelect() {
     $('.multiselectDropDown').selectpicker({
-        includeSelectAllOption: true,
-        //nonSelectedText: 'Select Multiple',
+        includeSelectAllOption: false,  // Disable bootstrap-select's built-in Select All
         enableFiltering: true,
         buttonWidth: '100%',
-        noneSelectedText: 'Select Multiple', // Placeholder text when no option is selected
-        selectedTextFormat: 'count > 4', // Display count when more than 3 items are selected
-        //countSelectedText: '{0} selected' // Format for displaying selected items
+        noneSelectedText: 'Select Multiple',
+        selectedTextFormat: 'count > 4',
         countSelectedText: function (numSelected, numTotal) {
-            // Customize the selected count text
             if (numSelected === 0) {
                 return 'Nothing selected';
             } else {
-                if (numSelected == numTotal) {
-                    return (numSelected - 1) + ' of ' + (numTotal - 1) + ' selected';
-                }
-                else {
-                    return (numSelected) + ' of ' + (numTotal - 1) + ' selected';
-                }
+                return numSelected + ' of ' + numTotal + ' selected';
             }
         }
     });
 
-    // Handle "Select All" option
+    // Handle individual option selection
     $('.multiselectDropDown').on('changed.bs.select', function (e, clickedIndex, isSelected, previousValue) {
-        var $this = $(this);
-        var selectAllOption = $this.find('option[value="0"]');
-
-        if (clickedIndex == 0) {
-            if (isSelected) {
-                // Select all options except the "Select All" itself
-                $this.find('option').not(selectAllOption).prop('selected', true);
-            }
-            else {
-                $this.find('option').not(selectAllOption).prop('selected', false);
-            }
-        }
-        else {
-            // If "Select All" is not selected
-            var selectedOptions = $this.find('option:selected').not(selectAllOption);
-            if (selectedOptions.length === $this.find('option').length - 1) {
-                // If all options except "Select All" are selected
-                selectAllOption.prop('selected', true);
-            } else {
-                // Otherwise, uncheck the "Select All"
-                selectAllOption.prop('selected', false);
-            }
-        }
-
-        // Refresh the selectpicker to update the UI
-        $this.selectpicker('refresh');
-    })
+        // No special "Select All" logic needed now
+    });
 
     // Refresh the selectpicker to update the UI
     $('.multiselectDropDown').selectpicker('refresh');
@@ -196,10 +163,8 @@ function InitializeSelect2() {
         width: 'resolve'
     });
 }
-
 function CalculateAmountAndFinalAmount(obj) {
-    var $GSTType = $('#GST').val();
-    var $GST = $('#GST').find('option:selected').text();
+    var selectedGstOptions = $('#GST').find('option:selected');
     var $Quantity = parseFloat($('#Qty').val()) || 0;
     var $Discount = parseFloat($('#Discount').val()) || 0;
     var $Rate = parseFloat($('#Rate').val()) || 0;
@@ -207,7 +172,6 @@ function CalculateAmountAndFinalAmount(obj) {
     var $Amount = 0;
     var $FinalAmount = 0;
 
-    // Calculate Amount
     if ($Quantity > 0 && $Rate > 0) {
         $Amount = $Quantity * $Rate;
         $('#Amount').val($Amount.toFixed(2));
@@ -215,25 +179,20 @@ function CalculateAmountAndFinalAmount(obj) {
         $('#Amount').val("0.00");
     }
 
-    // Calculate Final Amount (with GST percentage)
-    if ($GSTType) {
-        var $splitGSTType = $GST.split('-');
-        if ($splitGSTType.length > 1) {
-            var $GSTPercentage = parseFloat($splitGSTType[1]) || 0;
-
-            // GST calculation
-            var $GSTAmount = ($Amount * $GSTPercentage) / 100;
-            // var $GSTAmount = $GSTPercentage / 100;
-
-            $FinalAmount = ($Amount - $Discount) + $GSTAmount;
-
-            $('#FinalAmount').val($FinalAmount.toFixed(2));
+    var taxableAmount = Math.max(0, $Amount - $Discount);
+    var gstPercentage = 0;
+    selectedGstOptions.each(function () {
+        var gstText = $(this).text() || "";
+        var match = gstText.match(/-\s*([0-9]+(?:\.[0-9]+)?)\s*%?/);
+        if (match && match.length > 1) {
+            gstPercentage += parseFloat(match[1]) || 0;
         }
-    } else {
-        $('#FinalAmount').val("0.00");
-    }
-}
+    });
 
+    var gstAmount = (taxableAmount * gstPercentage) / 100;
+    $FinalAmount = taxableAmount + gstAmount;
+    $('#FinalAmount').val($FinalAmount.toFixed(2));
+}
 function ValidatePONumber(obj, PurchaseID) {
     var PONumber = $(obj).val();
     if (PONumber != null && PONumber != "" && PONumber != undefined) {
@@ -254,3 +213,32 @@ function ValidatePONumber(obj, PurchaseID) {
         });
     }
 }
+
+$(document).on('click', '.multiselectDropDown', function (e) {
+    var $this = $(this);
+
+    // Get the index of the clicked item
+    var clickedIndex = $(e.target).index();
+
+    // Check if the clicked item is the first item (Select All)
+    var isSelectAll = clickedIndex === 0;
+
+    // Get the "Select All" option
+    var selectAllOption = $this.find('option').first();
+
+    // Check if the current state is selected
+    var isSelected = selectAllOption.is(':selected');
+
+    // Deselect all options if "Select All" is clicked
+    if (isSelectAll) {
+        if (isSelected) {
+            // Deselect all options
+            $this.find('option').prop('selected', false);
+            selectAllOption.prop('selected', true); // Reselect the "Select All" option
+        } else {
+            // Select all options
+            // Select all options except the "Select All" itself
+            $this.find('option').not(selectAllOption).prop('selected', true);
+        }
+    }
+});

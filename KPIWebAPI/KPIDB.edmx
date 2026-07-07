@@ -455,6 +455,8 @@
           <Property Name="Discount" Type="decimal" Precision="18" Scale="2" />
           <Property Name="Amount" Type="decimal" Precision="18" Scale="2" />
           <Property Name="FinalAmount" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="ClientReferenceNo" Type="nvarchar(max)" />
+          <Property Name="TermsOfDelivery" Type="nvarchar(max)" />
         </EntityType>
         <EntityType Name="PurchaseRcvdDetails">
           <Key>
@@ -697,8 +699,10 @@
             <PropertyRef Name="SDTRDId" />
           </Key>
           <Property Name="SDTRDId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="SalesDetailsID" Type="int" />
           <Property Name="Transporter" Type="nvarchar" MaxLength="150" />
           <Property Name="TransportationCharge" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="DispatchDate" Type="datetime" />
           <Property Name="DocketNo" Type="nvarchar" MaxLength="100" />
           <Property Name="DispatchStatus" Type="nvarchar" MaxLength="250" />
           <Property Name="DocketPhotoPath" Type="nvarchar" MaxLength="255" />
@@ -709,8 +713,7 @@
           <Property Name="CreatedOn" Type="datetime" Nullable="false" />
           <Property Name="UpdatedBy" Type="int" />
           <Property Name="UpdatedOn" Type="datetime" />
-          <Property Name="SalesDetailsID" Type="int" />
-          <Property Name="DispatchDate" Type="datetime" />
+          <Property Name="VehicleNo" Type="nvarchar" MaxLength="50" />
         </EntityType>
         <EntityType Name="SalesMaster">
           <Key>
@@ -735,6 +738,7 @@
           <Property Name="CommittedDate" Type="datetime" />
           <Property Name="Rate" Type="nvarchar" MaxLength="250" />
           <Property Name="PaymentStatus" Type="nvarchar" MaxLength="250" />
+          <Property Name="TransportationCharge" Type="decimal" Precision="18" Scale="2" />
         </EntityType>
         <EntityType Name="SalesRMMapping">
           <Key>
@@ -2803,6 +2807,8 @@
           <Property Name="Discount" Type="Decimal" Precision="18" Scale="2" />
           <Property Name="Amount" Type="Decimal" Precision="18" Scale="2" />
           <Property Name="FinalAmount" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="ClientReferenceNo" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="TermsOfDelivery" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="PurchaseDetails" Relationship="KPIWebAPI.FK_PurchaseDetails_PurchaseMaster" FromRole="PurchaseMaster" ToRole="PurchaseDetail" />
           <NavigationProperty Name="PurchaseStatusMaster" Relationship="KPIWebAPI.FK_PurchaseMaster_PurchaseStatusMaster" FromRole="PurchaseMaster" ToRole="PurchaseStatusMaster" />
           <NavigationProperty Name="UserMaster" Relationship="KPIWebAPI.FK_PurchaseMaster_UserMaster" FromRole="PurchaseMaster" ToRole="UserMaster" />
@@ -3086,8 +3092,10 @@
             <PropertyRef Name="SDTRDId" />
           </Key>
           <Property Name="SDTRDId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="SalesDetailsID" Type="Int32" />
           <Property Name="Transporter" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
           <Property Name="TransportationCharge" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="DispatchDate" Type="DateTime" Precision="3" />
           <Property Name="DocketNo" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="DispatchStatus" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
           <Property Name="DocketPhotoPath" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
@@ -3098,8 +3106,7 @@
           <Property Name="CreatedOn" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="UpdatedBy" Type="Int32" />
           <Property Name="UpdatedOn" Type="DateTime" Precision="3" />
-          <Property Name="SalesDetailsID" Type="Int32" />
-          <Property Name="DispatchDate" Type="DateTime" Precision="3" />
+          <Property Name="VehicleNo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="SalesMaster">
           <Key>
@@ -3124,6 +3131,7 @@
           <Property Name="CommittedDate" Type="DateTime" Precision="3" />
           <Property Name="Rate" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
           <Property Name="PaymentStatus" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="TransportationCharge" Type="Decimal" Precision="18" Scale="2" />
           <NavigationProperty Name="SalesDetails" Relationship="KPIWebAPI.FK_SalesDetails_SalesMaster" FromRole="SalesMaster" ToRole="SalesDetail" />
           <NavigationProperty Name="SalesStatusMaster" Relationship="KPIWebAPI.FK_SalesMaster_SalesStatusMaster" FromRole="SalesMaster" ToRole="SalesStatusMaster" />
           <NavigationProperty Name="UserMaster" Relationship="KPIWebAPI.FK_SalesMaster_UserMaster" FromRole="SalesMaster" ToRole="UserMaster" />
@@ -4554,6 +4562,8 @@
           <EntitySetMapping Name="PurchaseMasters">
             <EntityTypeMapping TypeName="KPIWebAPI.PurchaseMaster">
               <MappingFragment StoreEntitySet="PurchaseMaster">
+                <ScalarProperty Name="TermsOfDelivery" ColumnName="TermsOfDelivery" />
+                <ScalarProperty Name="ClientReferenceNo" ColumnName="ClientReferenceNo" />
                 <ScalarProperty Name="FinalAmount" ColumnName="FinalAmount" />
                 <ScalarProperty Name="Amount" ColumnName="Amount" />
                 <ScalarProperty Name="Discount" ColumnName="Discount" />
@@ -4826,8 +4836,7 @@
           <EntitySetMapping Name="SalesDispatchTransporterDetails">
             <EntityTypeMapping TypeName="KPIWebAPI.SalesDispatchTransporterDetail">
               <MappingFragment StoreEntitySet="SalesDispatchTransporterDetails">
-                <ScalarProperty Name="DispatchDate" ColumnName="DispatchDate" />
-                <ScalarProperty Name="SalesDetailsID" ColumnName="SalesDetailsID" />
+                <ScalarProperty Name="VehicleNo" ColumnName="VehicleNo" />
                 <ScalarProperty Name="UpdatedOn" ColumnName="UpdatedOn" />
                 <ScalarProperty Name="UpdatedBy" ColumnName="UpdatedBy" />
                 <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
@@ -4838,8 +4847,10 @@
                 <ScalarProperty Name="DocketPhotoPath" ColumnName="DocketPhotoPath" />
                 <ScalarProperty Name="DispatchStatus" ColumnName="DispatchStatus" />
                 <ScalarProperty Name="DocketNo" ColumnName="DocketNo" />
+                <ScalarProperty Name="DispatchDate" ColumnName="DispatchDate" />
                 <ScalarProperty Name="TransportationCharge" ColumnName="TransportationCharge" />
                 <ScalarProperty Name="Transporter" ColumnName="Transporter" />
+                <ScalarProperty Name="SalesDetailsID" ColumnName="SalesDetailsID" />
                 <ScalarProperty Name="SDTRDId" ColumnName="SDTRDId" />
               </MappingFragment>
             </EntityTypeMapping>
@@ -4847,6 +4858,7 @@
           <EntitySetMapping Name="SalesMasters">
             <EntityTypeMapping TypeName="KPIWebAPI.SalesMaster">
               <MappingFragment StoreEntitySet="SalesMaster">
+                <ScalarProperty Name="TransportationCharge" ColumnName="TransportationCharge" />
                 <ScalarProperty Name="PaymentStatus" ColumnName="PaymentStatus" />
                 <ScalarProperty Name="Rate" ColumnName="Rate" />
                 <ScalarProperty Name="CommittedDate" ColumnName="CommittedDate" />

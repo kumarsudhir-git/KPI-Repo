@@ -35,6 +35,8 @@ namespace KPIWebAPI
         public Nullable<decimal> Discount { get; set; }
         public Nullable<decimal> Amount { get; set; }
         public Nullable<decimal> FinalAmount { get; set; }
+        public string ClientReferenceNo { get; set; }
+        public string TermsOfDelivery { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<PurchaseDetail> PurchaseDetails { get; set; }

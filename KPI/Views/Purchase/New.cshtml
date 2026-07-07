@@ -1,4 +1,4 @@
-﻿@using KPI.Classes;
+@using KPI.Classes;
 @model KPILib.Models.PurchaseMaster
 @{
     ViewBag.Title = "Purchase Order - New";
@@ -63,7 +63,7 @@
                 <div class="col-md-3 col-sm-12 col-sm-12">
                     <div class="form-group">
                         @Html.LabelFor(model => model.GST, htmlAttributes: new { @class = "control-label col-md-12" })
-                        @Html.DropDownListFor(model => model.GST, null, "--Select--", new { @class = "form-control", @onchange = "CalculateAmountAndFinalAmount(this)" })
+                        @Html.ListBoxFor(model => model.GST, ViewData["GST"] as MultiSelectList, new { @class = "form-control multiselectDropDown", @onchange = "CalculateAmountAndFinalAmount(this)", multiple = "multiple" })
                         @Html.ValidationMessageFor(model => model.GST, "", new { @class = "text-danger" })
                     </div>
                 </div>
@@ -76,7 +76,7 @@
                 </div>
                 <div class="col-md-3 col-sm-12 col-sm-12">
                     <div class="form-group">
-                        @Html.LabelFor(model => model.Qty, htmlAttributes: new { @class = "control-label col-md-12" })
+                        @Html.Label("Quantity (kgs)", htmlAttributes: new { @class = "control-label col-md-12" })
                         @Html.EditorFor(model => model.Qty, new { htmlAttributes = new { @class = "form-control", @onchange = "CalculateAmountAndFinalAmount(this)" } })
                         @Html.ValidationMessageFor(model => model.Qty, "", new { @class = "text-danger" })
                     </div>
@@ -102,6 +102,20 @@
                         @Html.LabelFor(model => model.FinalAmount, htmlAttributes: new { @class = "control-label col-md-12" })
                         @Html.EditorFor(model => model.FinalAmount, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
                         @Html.ValidationMessageFor(model => model.FinalAmount, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-12">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.ClientReferenceNo, htmlAttributes: new { @class = "control-label col-md-12" })
+                        @Html.EditorFor(model => model.ClientReferenceNo, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.ClientReferenceNo, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-12">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.TermsOfDelivery, htmlAttributes: new { @class = "control-label col-md-12" })
+                        @Html.EditorFor(model => model.TermsOfDelivery, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.TermsOfDelivery, "", new { @class = "text-danger" })
                     </div>
                 </div>
                 <div class="col-md-3 col-sm-12">
@@ -141,7 +155,7 @@
 
                 <div class="col-md-12 col-sm-12">
                     <div class="form-group">
-                        @Html.LabelFor(model => model.Instructions, htmlAttributes: new { @class = "control-label col-md-12" })
+                        @Html.Label("Description", htmlAttributes: new { @class = "control-label col-md-12" })
                         @Html.TextAreaFor(model => model.Instructions, new { htmlAttributes = new { @class = "form-control" }, @rows = 6, @cols = 1000, style = "max-width:100%;" })
                         @Html.ValidationMessageFor(model => model.Instructions, "", new { @class = "text-danger" })
                     </div>
@@ -191,7 +205,7 @@
                                 Qty (in Bags)
                             </th>
                             <th>
-                                Spl. Instructions
+                                Description
                             </th>
                             <th>Action</th>
                         </tr>
@@ -227,7 +241,8 @@
     </script>*@
 
 <script>
-        $(document).ready(function () {
+
+    $(document).ready(function () {
         });
 
     function AddLineItemRow() {
@@ -262,7 +277,7 @@
     //    $(obj).closest('tr').remove();
     //}
 
-        function deleteRow(btn) {
+    function deleteRow(btn) {
             btn.parentNode.parentNode.remove();
             //alert("Hi");
         }

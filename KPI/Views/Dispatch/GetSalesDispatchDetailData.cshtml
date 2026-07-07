@@ -1,4 +1,4 @@
-﻿@model KPILib.Models.SalesDispatchTransporterDetailsMaster
+@model KPILib.Models.SalesDispatchTransporterDetailsMaster
 
 @{
     ViewBag.Title = "SetBookingDispatch";
@@ -126,6 +126,13 @@
                     <label>Docket No</label>
                     @Html.TextBoxFor(model => model.DocketNo, new { @class = "form-control", @placeholder = "Enter Docket Number" })
                     @Html.ValidationMessageFor(model => model.DocketNo, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Vehicle No</label>
+                    @Html.TextBoxFor(model => model.VehicleNo, new { @class = "form-control", @placeholder = "Enter Vehicle Number" })
+                    @Html.ValidationMessageFor(model => model.VehicleNo, "", new { @class = "text-danger" })
                 </div>
             </div>
 

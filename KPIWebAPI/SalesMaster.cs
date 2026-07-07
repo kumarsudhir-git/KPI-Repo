@@ -39,6 +39,7 @@ namespace KPIWebAPI
         public Nullable<System.DateTime> CommittedDate { get; set; }
         public string Rate { get; set; }
         public string PaymentStatus { get; set; }
+        public Nullable<decimal> TransportationCharge { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<SalesDetail> SalesDetails { get; set; }

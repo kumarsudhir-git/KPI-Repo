@@ -1,4 +1,4 @@
-﻿using KPI.Classes;
+using KPI.Classes;
 using KPI.Filters;
 using KPILib;
 using KPILib.Models;
@@ -51,12 +51,12 @@ namespace KPI.Controllers
         public ActionResult Get(int id)
         {
             ViewData["CompanyLocationID"] = new SelectList(new List<SelectListItem>(), "CompanyLocationID", "CompanyLocationName");
-            ViewData["GST"] = new SelectList(new List<SelectListItem>(), "LookUpValue", "LookUpValue");
+            ViewData["GST"] = new MultiSelectList(new List<SelectListItem>(), "LookUpValue", "LookUpValue");
 
             LookUpMasterResponse lookUpMaster = KPIAPIManager.GetLookUpData(ApplicationConstants.GSTType);
             if (lookUpMaster != null && lookUpMaster.Response != null)
             {
-                ViewData["GST"] = new SelectList(lookUpMaster.lookupMasterList, "LookUpValue", "LookUpName");
+                ViewData["GST"] = BuildGstMultiSelectList(lookUpMaster, null);
             }
             var response = KPIAPIManager.GetPurchase(id);
             if (response.Response.ResponseCode == 200)
@@ -65,6 +65,7 @@ namespace KPI.Controllers
                 ViewData["CompanyLocationID"] = new SelectList(masterModelResponse.data, "VendorId", "VendorName");
                 //ViewBag.Locations = new SelectList(response.data.Locations, "Key", "Value");
                 ViewBag.Materials = new SelectList(response.data.Materials, "Key", "Value");
+                ViewData["GST"] = BuildGstMultiSelectList(lookUpMaster, response.data.GST);
 
                 return View(response.data);
             }
@@ -78,12 +79,12 @@ namespace KPI.Controllers
         public ActionResult New()
         {
             ViewData["CompanyLocationID"] = new SelectList(new List<SelectListItem>(), "CompanyLocationID", "CompanyLocationName");
-            ViewData["GST"] = new SelectList(new List<SelectListItem>(), "LookUpValue", "LookUpValue");
+            ViewData["GST"] = new MultiSelectList(new List<SelectListItem>(), "LookUpValue", "LookUpValue");
 
             LookUpMasterResponse lookUpMaster = KPIAPIManager.GetLookUpData(ApplicationConstants.GSTType);
             if (lookUpMaster != null && lookUpMaster.Response != null)
             {
-                ViewData["GST"] = new SelectList(lookUpMaster.lookupMasterList, "LookUpValue", "LookUpName");
+                ViewData["GST"] = BuildGstMultiSelectList(lookUpMaster, null);
             }
 
             var response = KPIAPIManager.GetPurchase(0);
@@ -91,6 +92,7 @@ namespace KPI.Controllers
             {
                 //ViewBag.Locations = new SelectList(response.data.Locations, "Key", "Value");
                 ViewBag.Materials = new SelectList(response.data.Materials, "Key", "Value");
+                ViewData["GST"] = BuildGstMultiSelectList(lookUpMaster, response.data.GST);
                 return View(response.data);
             }
             else
@@ -114,14 +116,14 @@ namespace KPI.Controllers
 
             if (lookUpMaster != null && lookUpMaster.Response != null)
             {
-                ViewData["ItemType"] = new SelectList(lookUpMaster.lookupMasterList, "LookUpValue", "LookUpName");
+                ViewData["ItemType"] = new SelectList(EnsurePurchaseItemTypes(lookUpMaster.lookupMasterList), "LookUpValue", "LookUpName");
             }
             return PartialView("_PurchaseLineItems", purchaseDetails);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Add(PurchaseMaster purchase)      //FormCollection frm)       //
+        public ActionResult Add(PurchaseMaster purchase, FormCollection frm)
         {
             //int i = 0;
             //foreach(var c in frm.AllKeys)
@@ -136,6 +138,7 @@ namespace KPI.Controllers
             {
                 //purchase.UserID = 1001;     //TODO: replace with UserID from session
                 purchase.UserID = GetUserSessionID();     //TODO: replace with UserID from session
+                purchase.GST = NormalizeMultiSelectValue(frm["GST"]);
                 //purchase.LineItems.Add(new KPILib.Models.PurchaseDetails { RawMatarialID = 1002, Qty = 8 });
                 //purchase.LineItems.Add(new KPILib.Models.PurchaseDetails { RawMatarialID = 1003, Qty = 2 });
 
@@ -159,10 +162,11 @@ namespace KPI.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(KPILib.Models.PurchaseMaster purchase)
+        public ActionResult Edit(KPILib.Models.PurchaseMaster purchase, FormCollection frm)
         {
             if (ModelState.IsValid)
             {
+                purchase.GST = NormalizeMultiSelectValue(frm["GST"]);
                 var response = KPIAPIManager.EditPurchase(purchase);
                 if (response.Response.ResponseCode == 200)
                 {
@@ -204,5 +208,39 @@ namespace KPI.Controllers
             return Json(response);
         }
 
+        private MultiSelectList BuildGstMultiSelectList(LookUpMasterResponse lookUpMaster, string selectedGst)
+        {
+            var items = lookUpMaster != null && lookUpMaster.lookupMasterList != null
+                ? lookUpMaster.lookupMasterList
+                : new List<LookUpMasterModel>();
+            var selectedValues = SplitMultiSelectValue(selectedGst);
+            return new MultiSelectList(items, "LookUpValue", "LookUpName", selectedValues);
+        }
+
+        private static IEnumerable<string> SplitMultiSelectValue(string value)
+        {
+            return string.IsNullOrWhiteSpace(value)
+                ? Enumerable.Empty<string>()
+                : value.Split(',').Select(x => x.Trim()).Where(x => !string.IsNullOrWhiteSpace(x));
+        }
+
+        private static string NormalizeMultiSelectValue(string value)
+        {
+            return string.Join(",", SplitMultiSelectValue(value));
+        }
+
+        private static List<LookUpMasterModel> EnsurePurchaseItemTypes(List<LookUpMasterModel> items)
+        {
+            var result = items != null ? new List<LookUpMasterModel>(items) : new List<LookUpMasterModel>();
+            if (!result.Any(x => string.Equals(x.LookUpName, "RM", StringComparison.OrdinalIgnoreCase)))
+            {
+                result.Add(new LookUpMasterModel { LookUpValue = "RM", LookUpName = "RM" });
+            }
+            if (!result.Any(x => string.Equals(x.LookUpName, "Product", StringComparison.OrdinalIgnoreCase)))
+            {
+                result.Add(new LookUpMasterModel { LookUpValue = "Product", LookUpName = "Product" });
+            }
+            return result;
+        }
     }
 }

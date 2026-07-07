@@ -1,4 +1,4 @@
-﻿using KPILib;
+using KPILib;
 using KPILib.Models;
 using KPIWebAPI.AuthFilters;
 using KPIWebAPI.Classes;
@@ -240,6 +240,7 @@ namespace KPIWebAPI.Controllers
                         DispatchStatus = dispatchStatusMap.ContainsKey(dispatch.SalesDetailsID) ? dispatchStatusMap[dispatch.SalesDetailsID] : string.Empty,
                         Transporter = transporterDetail != null ? transporterDetail.Transporter : string.Empty,
                         DocketNo = transporterDetail != null ? transporterDetail.DocketNo : string.Empty,
+                        VehicleNo = transporterDetail != null ? transporterDetail.VehicleNo : string.Empty,
                         BillNo = transporterDetail != null ? transporterDetail.BillNo : string.Empty,
                         PackedBy = transporterDetail != null ? transporterDetail.PackedBy : string.Empty
                     });
@@ -497,6 +498,7 @@ namespace KPIWebAPI.Controllers
             target.DispatchDate = source.DispatchDate;
             target.DispatchStatus = source.DispatchStatus;
             target.DocketNo = source.DocketNo;
+            target.VehicleNo = source.VehicleNo;
             target.DocketPhotoPath = source.DocketPhotoPath;
             target.SmsSentFlag = source.SmsSentFlag;
             target.Transporter = source.Transporter;
@@ -818,7 +820,7 @@ namespace KPIWebAPI.Controllers
             {
                 if (salesDetail.QtyBal <= 0)
                 {
-                    salesDetail.SalesStatusID = (int)enumSalesStatus.Completed_Closed;
+                    salesDetail.SalesStatusID = (int)enumSalesStatus.Dispatched;
                 }
                 else if (salesDetail.QtyInProduction > 0 || salesDetail.QtyProduced > 0 || salesDetail.QtyToDispatch > 0 || salesDetail.QtyDispatched > 0)
                 {

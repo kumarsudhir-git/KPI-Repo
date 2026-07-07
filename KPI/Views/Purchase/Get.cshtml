@@ -1,4 +1,4 @@
-﻿@using KPI.Classes;
+@using KPI.Classes;
 @model KPILib.Models.PurchaseMaster
 @{
     ViewBag.Title = "Purchase Order - Edit";
@@ -62,7 +62,7 @@
                     <div class="col-md-3 col-sm-12 col-sm-12">
                         <div class="form-group">
                             @Html.LabelFor(model => model.GST, htmlAttributes: new { @class = "control-label col-md-12" })
-                            @Html.DropDownListFor(model => model.GST, null, "--Select--", new { @class = "form-control", @onchange = "CalculateAmountAndFinalAmount(this)" })
+                            @Html.ListBoxFor(model => model.GST, ViewData["GST"] as MultiSelectList, new { @class = "form-control multiselectDropDown", @onchange = "CalculateAmountAndFinalAmount(this)", multiple = "multiple" })
                             @Html.ValidationMessageFor(model => model.GST, "", new { @class = "text-danger" })
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                     </div>
                     <div class="col-md-3 col-sm-12 col-sm-12">
                         <div class="form-group">
-                            @Html.LabelFor(model => model.Qty, htmlAttributes: new { @class = "control-label col-md-12" })
+                            @Html.Label("Quantity (kgs)", htmlAttributes: new { @class = "control-label col-md-12" })
                             @Html.EditorFor(model => model.Qty, new { htmlAttributes = new { @class = "form-control", @onchange = "CalculateAmountAndFinalAmount(this)" } })
                             @Html.ValidationMessageFor(model => model.Qty, "", new { @class = "text-danger" })
                         </div>
@@ -99,6 +99,20 @@
                             @Html.LabelFor(model => model.FinalAmount, htmlAttributes: new { @class = "control-label col-md-12" })
                             @Html.EditorFor(model => model.FinalAmount, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly" } })
                             @Html.ValidationMessageFor(model => model.FinalAmount, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-12">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.ClientReferenceNo, htmlAttributes: new { @class = "control-label col-md-12" })
+                            @Html.EditorFor(model => model.ClientReferenceNo, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.ClientReferenceNo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-12">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.TermsOfDelivery, htmlAttributes: new { @class = "control-label col-md-12" })
+                            @Html.EditorFor(model => model.TermsOfDelivery, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(model => model.TermsOfDelivery, "", new { @class = "text-danger" })
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-12">
@@ -141,7 +155,7 @@
                     </div>
                     <div class="col-md-6 col-sm-12">
                         <div class="form-group">
-                            @Html.LabelFor(model => model.Instructions, htmlAttributes: new { @class = "control-label col-md-12" })
+                            @Html.Label("Description", htmlAttributes: new { @class = "control-label col-md-12" })
                             @*@Html.DisplayFor(model => model.Instructions, new { htmlAttributes = new { @class = "form-control" } }) *@
                             @Html.TextAreaFor(model => model.Instructions, new
                        {
@@ -240,6 +254,21 @@
 }
 
 <script>
+
+    $(function () {
+        debugger
+        // 1. Assuming 'response.GST' contains your clean string: "Value1,Value2"
+        var gstString = '@Model.GST';
+
+        if (gstString && gstString.length > 0) {
+            // 2. Split the string into a real array: ["Value1", "Value2"]
+            var gstArray = gstString.split(',');
+
+            // 3. Set the array values and trigger the change event for plugins to update
+            $('#GST').val(gstArray).trigger('change');
+        }
+    })
+
     function AddLineItemRow() {
 
         var strURL = "/Purchase/PurchaseLineItemsPartialAction";

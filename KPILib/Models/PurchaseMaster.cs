@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
@@ -46,6 +46,10 @@ namespace KPILib.Models
         public decimal? Discount { get; set; }
         public decimal? Amount { get; set; }
         public decimal? FinalAmount { get; set; }
+        [Display(Name = "Client Reference No")]
+        public string ClientReferenceNo { get; set; }
+        [Display(Name = "Terms of Delivery")]
+        public string TermsOfDelivery { get; set; }
 
         [DisplayFormat(DataFormatString = "{0:dd-MMM-yyyy}", ApplyFormatInEditMode = true)]
         [Display(Name = "Delivery Due Date")]

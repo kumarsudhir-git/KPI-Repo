@@ -15,8 +15,10 @@ namespace KPIWebAPI
     public partial class SalesDispatchTransporterDetail
     {
         public int SDTRDId { get; set; }
+        public Nullable<int> SalesDetailsID { get; set; }
         public string Transporter { get; set; }
         public Nullable<decimal> TransportationCharge { get; set; }
+        public Nullable<System.DateTime> DispatchDate { get; set; }
         public string DocketNo { get; set; }
         public string DispatchStatus { get; set; }
         public string DocketPhotoPath { get; set; }
@@ -27,7 +29,6 @@ namespace KPIWebAPI
         public System.DateTime CreatedOn { get; set; }
         public Nullable<int> UpdatedBy { get; set; }
         public Nullable<System.DateTime> UpdatedOn { get; set; }
-        public Nullable<int> SalesDetailsID { get; set; }
-        public Nullable<System.DateTime> DispatchDate { get; set; }
+        public string VehicleNo { get; set; }
     }
 }

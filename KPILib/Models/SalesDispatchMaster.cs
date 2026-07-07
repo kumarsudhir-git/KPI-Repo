@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.ComponentModel.DataAnnotations;
@@ -109,6 +109,7 @@ namespace KPILib.Models
         public decimal? TransportationCharge { get; set; }
         public DateTime? DispatchDate { get; set; }
         public string DocketNo { get; set; }
+        public string VehicleNo { get; set; }
         public string DispatchStatus { get; set; }
         public string DocketPhotoPath { get; set; }
         public string BillNo { get; set; }
@@ -184,6 +185,7 @@ namespace KPILib.Models
         public string DispatchStatus { get; set; }
         public string Transporter { get; set; }
         public string DocketNo { get; set; }
+        public string VehicleNo { get; set; }
         public string BillNo { get; set; }
         public string PackedBy { get; set; }
     }

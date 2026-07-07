@@ -1158,3 +1158,29 @@ GO
 
 ------------------------------------------------------END-------------------------------------------------------------------------------------
 
+
+/* 2026-07-07: PO/SO/Dispatch enhancements
+   Run these DB changes, then refresh KPIDB.edmx so EF maps the new columns. */
+IF COL_LENGTH('dbo.PurchaseMaster', 'ClientReferenceNo') IS NULL
+    ALTER TABLE dbo.PurchaseMaster ADD ClientReferenceNo NVARCHAR(MAX) NULL;
+
+IF COL_LENGTH('dbo.PurchaseMaster', 'TermsOfDelivery') IS NULL
+    ALTER TABLE dbo.PurchaseMaster ADD TermsOfDelivery NVARCHAR(MAX) NULL;
+
+IF COL_LENGTH('dbo.SalesMaster', 'TransportationCharge') IS NULL
+    ALTER TABLE dbo.SalesMaster ADD TransportationCharge DECIMAL(18,2) NULL;
+
+IF COL_LENGTH('dbo.SalesDispatchTransporterDetails', 'VehicleNo') IS NULL
+    ALTER TABLE dbo.SalesDispatchTransporterDetails ADD VehicleNo NVARCHAR(50) NULL;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.LookUpMaster WHERE LookUpType = 'ItemType' AND LookUpName = 'RM')
+    INSERT INTO dbo.LookUpMaster (LookUpType, LookUpName, LookUpValue, LookUpDescription, IsActive, CreatedBy, CreatedOn)
+    VALUES ('ItemType', 'RM', 'IT007', 'ItemType', 1, 1001, GETDATE());
+
+IF NOT EXISTS (SELECT 1 FROM dbo.LookUpMaster WHERE LookUpType = 'ItemType' AND LookUpName = 'Product')
+    INSERT INTO dbo.LookUpMaster (LookUpType, LookUpName, LookUpValue, LookUpDescription, IsActive, CreatedBy, CreatedOn)
+    VALUES ('ItemType', 'Product', 'IT008', 'ItemType', 1, 1001, GETDATE());
+
+UPDATE dbo.SalesStatusMaster
+SET SalesStatus = 'Dispatched'
+WHERE SalesStatusID = 60 OR SalesStatus = 'Despatched';

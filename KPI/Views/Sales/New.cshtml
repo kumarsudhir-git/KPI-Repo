@@ -1,4 +1,4 @@
-﻿@using KPI.Classes;
+@using KPI.Classes;
 @model KPILib.Models.SalesMaster
 @{
     ViewBag.Title = "Sales Order - New";
@@ -20,25 +20,32 @@
 
     <div class="col-md-12">
         <div class="row">
-            <div class="col-md-4 col-sm-12">
+            <div class="col-md-3 col-sm-12">
                 <div class="form-group">
                     <label class="control-label col-md-12">Customer / Location</label>
                     @Html.DropDownListFor(model => model.CompanyLocationID, null, "--Select Company and Location--", new { @class = "form-control", style = "max-width:100%;" })
                     @Html.ValidationMessageFor(model => model.CompanyLocationID, "", new { @class = "text-danger" })
                 </div>
             </div>
-            <div class="col-md-4 col-sm-12">
+            <div class="col-md-3 col-sm-12">
                 <div class="form-group">
                     @Html.LabelFor(model => model.DeliveryAddress, htmlAttributes: new { @class = "control-label col-md-12" })
                     @Html.TextBoxFor(model => model.DeliveryAddress, "", new { @class = "form-control", @placeholder = "Enter Delivery Address" })
                     @Html.ValidationMessageFor(model => model.DeliveryAddress, "", new { @class = "text-danger" })
                 </div>
             </div>
-            <div class="col-md-4 col-sm-12">
+            <div class="col-md-3 col-sm-12">
                 <div class="form-group">
                     @Html.LabelFor(model => model.Transporter, htmlAttributes: new { @class = "control-label col-md-12" })
                     @Html.TextBoxFor(model => model.Transporter, "", new { @class = "form-control", @placeholder = "Enter Transporter" })
                     @Html.ValidationMessageFor(model => model.Transporter, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-12">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.TransportationCharge, htmlAttributes: new { @class = "control-label col-md-12" })
+                    @Html.TextBoxFor(model => model.TransportationCharge, "", new { @class = "form-control", @placeholder = "Enter Transportation Charges" })
+                    @Html.ValidationMessageFor(model => model.TransportationCharge, "", new { @class = "text-danger" })
                 </div>
             </div>
         </div>
