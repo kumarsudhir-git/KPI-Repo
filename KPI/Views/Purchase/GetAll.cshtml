@@ -56,7 +56,9 @@
                     data: null, title: "Action",
                     render: function (data, type, row) {
                         if (data.PurchaseID != null && data.PurchaseID != '') {
-                            return "<a href='Get/" + data.PurchaseID + "'>" + '<i style="font-size:24px;" class="fa">&#xf044;</i>' + "</a>";
+                            var editBtn = "<a href='Get/" + data.PurchaseID + "'>" + '<i style="font-size:24px;" class="fa">&#xf044;</i>' + "</a>";
+                            var printBtn = " <a href='PrintPurchase/" + data.PurchaseID + "' target='_blank'>" + '<i style="font-size:24px;" class="fa">&#xf02f;</i>' + "</a>";
+                            return editBtn + printBtn;
                         }
                     }
                 }

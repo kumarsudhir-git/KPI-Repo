@@ -1,0 +1,365 @@
+﻿@model KPILib.Models.PurchaseMaster
+
+@{
+    ViewBag.Title = "Print Purchase Order";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border: 1px solid #ddd;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .po-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .info-section {
+            font-size: 12px;
+        }
+
+        .info-section .label {
+            font-weight: bold;
+            color: #333;
+            margin-top: 8px;
+        }
+
+        .info-section .value {
+            color: #555;
+            margin-left: 10px;
+        }
+
+        .parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .party {
+            font-size: 12px;
+        }
+
+        .party-title {
+            font-weight: bold;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .party-details {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 12px;
+        }
+
+        .details-table th {
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .details-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        .details-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .amount-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .amounts {
+            margin-left: auto;
+            width: 300px;
+            font-size: 12px;
+        }
+
+        .amount-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+        }
+
+        .amount-label {
+            font-weight: bold;
+        }
+
+        .amount-value {
+            text-align: right;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: right;
+            font-size: 12px;
+        }
+
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .print-button:hover {
+            background-color: #0056b3;
+        }
+
+        @*@media print {
+            body {
+                background-color: white;
+                padding: 0;
+                margin: 0;
+            }
+
+            .container {
+                max-width: 100%;
+                border: none;
+                padding: 20px;
+                margin: 0;
+                box-shadow: none;
+            }
+
+            .print-button {
+                display: none;
+            }
+
+            .header,
+            .po-info,
+            .parties,
+            .details-table,
+            .amount-section,
+            .footer {
+                page-break-inside: avoid;
+            }
+        }*@
+    </style>
+</head>
+<body>
+    <button class="print-button" onclick="window.print()">Print</button>
+
+    <div class="container">
+        <div class="header">
+            <h1>PURCHASE ORDER</h1>
+            <p>PO No. @Model.PONumber</p>
+        </div>
+
+        <div class="po-info">
+            <div class="info-section">
+                <span class="label">PO Date:</span>
+                <span class="value">@Model.PurchaseDate.ToString("dd-MMM-yyyy")</span>
+            </div>
+            <div class="info-section">
+                <span class="label">Due Date:</span>
+                <span class="value">@(Model.DelieveryDueDate.HasValue ? Model.DelieveryDueDate.Value.ToString("dd-MMM-yyyy") : "N/A")</span>
+            </div>
+            <div class="info-section">
+                <span class="label">Vendor/Location:</span>
+                <span class="value">@Model.CompanyLocation</span>
+            </div>
+            <div class="info-section">
+                <span class="label">GST Rate:</span>
+                <span class="value">@Model.GST</span>
+            </div>
+        </div>
+
+        <div class="parties">
+            <div class="party">
+                <div class="party-title">CONSIGNOR (FROM):</div>
+                <div class="party-details">
+                    @if (!string.IsNullOrEmpty(Model.Consignor))
+                    {
+                        @Model.Consignor
+                    }
+                    else
+                    {
+                        <span style="color: #999;">Not specified</span>
+                    }
+                </div>
+            </div>
+            <div class="party">
+                <div class="party-title">CONSIGNEE (TO):</div>
+                <div class="party-details">
+                    @if (!string.IsNullOrEmpty(Model.Consignee))
+                    {
+                        @Model.Consignee
+                    }
+                    else
+                    {
+                        <span style="color: #999;">Not specified</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <table class="details-table">
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Raw Material</th>
+                    <th>Item Type</th>
+                    <th>Grade</th>
+                    <th>Qty (Kgs)</th>
+                    <th>Qty (Bags)</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.LineItems != null && Model.LineItems.Count > 0)
+                {
+                    int sno = 1;
+                    foreach (var item in Model.LineItems)
+                    {
+                        <tr>
+                            <td>@sno</td>
+                            <td>@item.RawMatarialName</td>
+                            <td>@item.ItemType</td>
+                            <td>@item.RMGrade</td>
+                            <td>@item.Qty</td>
+                            <td>@item.Qty</td>
+                            <td>@item.RawMatarialName</td>
+                        </tr>
+                        sno++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #999;">No line items</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="amount-section">
+            <div>
+                <h4>Terms & Conditions:</h4>
+                <p style="font-size: 11px; color: #555; line-height: 1.6;">
+                    @if (!string.IsNullOrEmpty(Model.TermsOfDelivery))
+                    {
+                        @Model.TermsOfDelivery
+                    }
+                    else
+                    {
+                        <span style="color: #999;">Not specified</span>
+                    }
+                </p>
+            </div>
+            <div class="amounts">
+                <div class="amount-row">
+                    <span class="amount-label">Rate:</span>
+                    <span class="amount-value">₹ @Model.Rate?.ToString("0.00")</span>
+                </div>
+                <div class="amount-row">
+                    <span class="amount-label">Quantity (Kgs):</span>
+                    <span class="amount-value">@Model.Qty?.ToString("0.00")</span>
+                </div>
+                <div class="amount-row">
+                    <span class="amount-label">Amount:</span>
+                    <span class="amount-value">₹ @Model.Amount?.ToString("0.00")</span>
+                </div>
+                <div class="amount-row">
+                    <span class="amount-label">Discount:</span>
+                    <span class="amount-value">₹ @Model.Discount?.ToString("0.00")</span>
+                </div>
+                <div class="amount-row" style="border-top: 2px solid #333; border-bottom: 2px solid #333;">
+                    <span class="amount-label" style="font-size: 13px;">Final Amount:</span>
+                    <span class="amount-value" style="font-weight: bold; font-size: 13px;">₹ @Model.FinalAmount?.ToString("0.00")</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px; border-top: 1px solid #ddd; padding-top: 15px;">
+            <p style="font-size: 11px; color: #666;">
+                <strong>Instructions:</strong><br />
+                @if (!string.IsNullOrEmpty(Model.Instructions))
+                {
+                    @Model.Instructions
+                }
+                else
+                {
+                    <span style="color: #999;">None</span>
+                }
+            </p>
+        </div>
+
+        <div class="footer">
+            <p style="margin-top: 40px;">
+                <strong>Authorized By:</strong><br />
+                <span style="color: #999;">___________________</span>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

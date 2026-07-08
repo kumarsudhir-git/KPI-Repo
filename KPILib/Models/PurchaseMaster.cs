@@ -55,6 +55,12 @@ namespace KPILib.Models
         [Display(Name = "Delivery Due Date")]
         public DateTime? DelieveryDueDate { get; set; }
 
+        [Display(Name = "Consignor")]
+        public string Consignor { get; set; }
+
+        [Display(Name = "Consignee")]
+        public string Consignee { get; set; }
+
         //public List<KeyValuePair> Locations { get; set; }
 
         public List<PurchaseDetails> LineItems { get; set; }

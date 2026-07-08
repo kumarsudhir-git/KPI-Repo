@@ -208,6 +208,21 @@ namespace KPI.Controllers
             return Json(response);
         }
 
+        [HttpGet]
+        public ActionResult PrintPurchase(int id)
+        {
+            var response = KPIAPIManager.GetPurchase(id);
+            if (response.Response.ResponseCode == 200)
+            {
+                return View(response.data);
+            }
+            else
+            {
+                ViewBag.Error = response.Response.ResponseMsg;
+                return View("Error");
+            }
+        }
+
         private MultiSelectList BuildGstMultiSelectList(LookUpMasterResponse lookUpMaster, string selectedGst)
         {
             var items = lookUpMaster != null && lookUpMaster.lookupMasterList != null
