@@ -40,6 +40,7 @@ namespace KPILib.Models
         [Display(Name = "PO Number")]
         public string PONumber { get; set; }
         public string GST { get; set; }
+        public string GSTName { get; set; }
         public decimal? Rate { get; set; }
         [Display(Name = "Quantity")]
         public decimal? Qty { get; set; }

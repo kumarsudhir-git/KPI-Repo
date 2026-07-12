@@ -10,6 +10,7 @@ namespace KPILib.Models
         public int RawMatarialID { get; set; }
         [Display(Name = "Item Type")]
         public string ItemType { get; set; }
+        public string ItemTypeName { get; set; }
         public string RMGrade { get; set; }
         public string RawMatarialName { get; set; }
 

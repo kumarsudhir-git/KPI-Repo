@@ -183,7 +183,7 @@
                     </div>
                 </div>
                 <div class="table-responsive">
-                    <table class="table" id="PurchaseOrderTbl">
+                    <table class="table table-bordered purchase-table" id="PurchaseOrderTbl">
                         <thead>
                             <tr>
                                 @*<th>
@@ -256,18 +256,43 @@
 <script>
 
     $(function () {
-        debugger
+
         // 1. Assuming 'response.GST' contains your clean string: "Value1,Value2"
         var gstString = '@Model.GST';
 
         if (gstString && gstString.length > 0) {
             // 2. Split the string into a real array: ["Value1", "Value2"]
-            var gstArray = gstString.split(',');
+            var gstArray = gstString.split(',').map(x => x.trim());;
 
             // 3. Set the array values and trigger the change event for plugins to update
             $('#GST').val(gstArray).trigger('change');
         }
     })
+
+    @*$(function () {
+
+    var gstString = '@Model.GST';
+
+    console.log("GST String:", gstString);
+
+    var gstArray = gstString.split(',').map(x => x.trim());
+
+    console.log("GST Array:", gstArray);
+
+    console.log("Select Exists:", $("#GST").length);
+
+    console.log("Options:");
+    $("#GST option").each(function () {
+        console.log($(this).val());
+    });
+
+    $("#GST").val(gstArray);
+
+    console.log("Selected After Set:", $("#GST").val());
+
+    $("#GST").trigger("change");
+
+    });*@
 
     function AddLineItemRow() {
 

@@ -331,9 +331,8 @@ namespace KPIWebAPI.Controllers
 
                     foreach (var item in o.SalesDetails.ToList())
                     {
-                        //o.SalesDetails.Remove(item);
                         item.IsActive = false;
-                        db.Entry(item).State = System.Data.Entity.EntityState.Deleted;
+                        db.Entry(item).State = System.Data.Entity.EntityState.Modified;
                     }
                     foreach (var item in data.LineItems.Where(x => x.ProductID != 0))
                     {

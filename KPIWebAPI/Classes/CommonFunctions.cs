@@ -384,6 +384,7 @@ namespace KPIWebAPI.Classes
             using (KPIEntities db = new KPIEntities())
             {
                 List<SalesStatusMaster> salesStatusMaster = (from SSM in db.SalesStatusMasters
+                                                             where SSM.IsActive == true
                                                              select SSM).ToList();
                 return salesStatusMaster;
             }

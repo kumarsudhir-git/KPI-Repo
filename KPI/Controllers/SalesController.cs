@@ -282,7 +282,8 @@ namespace KPI.Controllers
         }
         private static List<SalesStatusMaster> GetEditableSalesStatuses(List<SalesStatusMaster> statuses)
         {
-            var blockedNames = new[] { "Despatched", "Dispatched", "Partial In Stock", "Partial InStock", "InStock", "In Stock" };
+            //var blockedNames = new[] { "Despatched", "Dispatched", "Partial In Stock", "Partial InStock", "InStock", "In Stock" };
+            var blockedNames = new[] { "" };
             return (statuses ?? new List<SalesStatusMaster>())
                 .Where(x => !blockedNames.Any(y => string.Equals(x.SalesStatus, y, StringComparison.OrdinalIgnoreCase)))
                 .ToList();

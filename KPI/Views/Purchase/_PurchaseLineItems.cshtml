@@ -15,11 +15,11 @@
         <td>
             @*@Html.DropDownListFor(model => model.RawMatarialID, ViewBag.Materials as SelectList, "--Select Raw Material--", new { @class = "form-control" })*@
 
-            @Html.DropDownListFor(model => model.RawMatarialID, ViewBag.Materials as SelectList, new { @class = "form-control", @required = "required" })
+            @Html.DropDownListFor(model => model.RawMatarialID, ViewBag.Materials as SelectList, new { @class = "form-control material-dropdown", @style = "min-width:150px;", @required = "required" })
             @Html.ValidationMessage("Required", "", new { @class = "text-danger" })
         </td>
         <td>
-            @Html.DropDownListFor(model => model.ItemType, null, "--Select--", new { @class = "form-control", @required = "required" })
+            @Html.DropDownListFor(model => model.ItemType, null, "--Select--", new { @class = "form-control material-dropdown", @style = "min-width:150px;", @required = "required" })
             @Html.ValidationMessageFor(model => model.ItemType, "", new { @class = "text-danger" })
         </td>
         <td>
@@ -31,7 +31,15 @@
             @Html.ValidationMessageFor(model => model.Qty, "", new { @class = "text-danger" })
         </td>
         <td>
-            <span id="lblQtyBags">@(Model.Qty / @KPILib.ApplicationConstants.RM_CAPACITY_PER_BAG_INKG) </span>
+            @if (Model.Qty > 0)
+            {
+                decimal qtyPerBag = (decimal)Model.Qty / KPILib.ApplicationConstants.RM_CAPACITY_PER_BAG_INKG;
+                <span id="lblQtyBags">@qtyPerBag</span>
+            }
+            else 
+            {
+                <span>&nbsp;</span>
+            }
         </td>
         <td>
             @Html.EditorFor(model => model.Instructions, new { htmlAttributes = new { @class = "form-control", @placeholder = "Description" } })

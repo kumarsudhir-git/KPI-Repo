@@ -194,10 +194,26 @@ namespace KPIWebAPI.Controllers
                     o.User = data.UserMaster.Username;
                     o.CompanyLocation = vendorMaster?.Address;
 
+                    if (!string.IsNullOrEmpty(data.GST))
+                    {
+                        string[] result = data.GST.Split(',');
+
+                        var names = result
+                            .Select(item => CommonFunctions.GetLookUpMasterDataFromLookupCode(item))
+                            .Where(lookUpMaster => lookUpMaster != null)
+                            .Select(lookUpMaster => lookUpMaster.LookUpName);
+
+                        o.GSTName = string.Join(",", names);
+                    }
+
                     foreach (var item in data.PurchaseDetails)
                     {
                         var lineItem = mapper.Map<PurchaseDetail, KPILib.Models.PurchaseDetails>(item);
                         lineItem.RawMatarialName = item.RawMaterialMaster.RawMaterialName;
+                        if (!string.IsNullOrEmpty(item.ItemType))
+                        {
+                            lineItem.ItemTypeName = CommonFunctions.GetLookUpMasterDataFromLookupCode(item.ItemType)?.LookUpName;
+                        }
                         o.LineItems.Add(lineItem);
                     }
                     //if (o.LineItems.Count < 5)

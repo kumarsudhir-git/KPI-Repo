@@ -1184,3 +1184,17 @@ IF NOT EXISTS (SELECT 1 FROM dbo.LookUpMaster WHERE LookUpType = 'ItemType' AND 
 UPDATE dbo.SalesStatusMaster
 SET SalesStatus = 'Dispatched'
 WHERE SalesStatusID = 60 OR SalesStatus = 'Despatched';
+
+-----------------------------------------------------------------13-07-2026-------------------------------------------------------------------
+
+ALTER TABLE SalesStatusMaster ADD IsActive BIT NOT NULL DEFAULT(1)
+
+Update SalesStatusMaster SET IsActive = 0 where SalesStatusID = 60
+
+INSERT INTO SalesStatusMaster (SalesStatusID, SalesStatus, AddedOn)
+VALUES (90,'Partial In Stock',GETDATE()),
+(100,'In Stock', GETDATE())
+
+-----------------------------------------------------------------END-------------------------------------------------------------------                                                    
+
+-----------------------------------------------------------------14-07-2026-------------------------------------------------------------------

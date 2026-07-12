@@ -8,6 +8,7 @@ $(function () {
     InitializeDataTable();
     InitializeNumericsOnly();
     InitializeSelect2();
+    InitializeMaterialDropdown();
 })
 function AddLineItemRowGeneric(url, methodType, selector, IsAppendData = true) {
 
@@ -242,3 +243,19 @@ $(document).on('click', '.multiselectDropDown', function (e) {
         }
     }
 });
+function setTooltip(select) {
+    var text = $(select).find("option:selected").text();
+    $(select).attr("title", text);
+}
+function InitializeMaterialDropdown() {
+    
+    // Existing dropdowns
+    $(".material-dropdown").each(function () {
+        setTooltip(this);
+    });
+
+    // Update tooltip when selection changes
+    $(document).on("change", ".material-dropdown", function () {
+        setTooltip(this);
+    });
+}

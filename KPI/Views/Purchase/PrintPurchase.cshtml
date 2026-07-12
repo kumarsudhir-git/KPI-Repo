@@ -39,16 +39,16 @@
             margin-bottom: 20px;
         }
 
-        .header h1 {
-            font-size: 24px;
-            color: #333;
-            margin-bottom: 5px;
-        }
+            .header h1 {
+                font-size: 24px;
+                color: #333;
+                margin-bottom: 5px;
+            }
 
-        .header p {
-            font-size: 12px;
-            color: #666;
-        }
+            .header p {
+                font-size: 12px;
+                color: #666;
+            }
 
         .po-info {
             display: grid;
@@ -63,16 +63,16 @@
             font-size: 12px;
         }
 
-        .info-section .label {
-            font-weight: bold;
-            color: #333;
-            margin-top: 8px;
-        }
+            .info-section .label {
+                font-weight: bold;
+                color: #333;
+                margin-top: 8px;
+            }
 
-        .info-section .value {
-            color: #555;
-            margin-left: 10px;
-        }
+            .info-section .value {
+                color: #555;
+                margin-left: 10px;
+            }
 
         .parties {
             display: grid;
@@ -106,22 +106,22 @@
             font-size: 12px;
         }
 
-        .details-table th {
-            background-color: #f0f0f0;
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-            font-weight: bold;
-        }
+            .details-table th {
+                background-color: #f0f0f0;
+                border: 1px solid #ddd;
+                padding: 10px;
+                text-align: left;
+                font-weight: bold;
+            }
 
-        .details-table td {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
+            .details-table td {
+                border: 1px solid #ddd;
+                padding: 8px;
+            }
 
-        .details-table tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
+            .details-table tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
 
         .amount-section {
             display: grid;
@@ -172,11 +172,34 @@
             font-size: 14px;
         }
 
-        .print-button:hover {
-            background-color: #0056b3;
-        }
+            .print-button:hover {
+                background-color: #0056b3;
+            }
 
-        @*@media print {
+        @@media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /*body {
+                background: #fff;
+            }
+*/
+            .details-table th {
+                background-color: #f0f0f0 !important;
+                color: #000 !important;
+            }
+
+            .details-table tr:nth-child(even) {
+                background-color: #f9f9f9 !important;
+            }
+
+            .amount-row,
+            .header {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
             body {
                 background-color: white;
                 padding: 0;
@@ -203,7 +226,7 @@
             .footer {
                 page-break-inside: avoid;
             }
-        }*@
+        }
     </style>
 </head>
 <body>
@@ -229,8 +252,8 @@
                 <span class="value">@Model.CompanyLocation</span>
             </div>
             <div class="info-section">
-                <span class="label">GST Rate:</span>
-                <span class="value">@Model.GST</span>
+                <span class="label">Client Reference No:</span>
+                <span class="value">@Model.ClientReferenceNo</span>
             </div>
         </div>
 
@@ -278,17 +301,26 @@
             <tbody>
                 @if (Model.LineItems != null && Model.LineItems.Count > 0)
                 {
+                    int rmCapacityPerBag = KPILib.ApplicationConstants.RM_CAPACITY_PER_BAG_INKG;
                     int sno = 1;
                     foreach (var item in Model.LineItems)
                     {
                         <tr>
                             <td>@sno</td>
                             <td>@item.RawMatarialName</td>
-                            <td>@item.ItemType</td>
+                            <td>@item.ItemTypeName</td>
                             <td>@item.RMGrade</td>
                             <td>@item.Qty</td>
-                            <td>@item.Qty</td>
-                            <td>@item.RawMatarialName</td>
+                            <td>
+                                @{
+                                    if (item.Qty > 0)
+                                    {
+                                        decimal qtyPerBag = (decimal)item.Qty / rmCapacityPerBag;
+                                        <span>@qtyPerBag</span>
+                                    }
+                                }
+                            </td>
+                            <td>@item.Instructions</td>
                         </tr>
                         sno++;
                     }
@@ -318,24 +350,30 @@
             </div>
             <div class="amounts">
                 <div class="amount-row">
-                    <span class="amount-label">Rate:</span>
-                    <span class="amount-value">₹ @Model.Rate?.ToString("0.00")</span>
+                    <span class="amount-label">Quantity (Kgs):</span>
+                    <span class="amount-value">@(Model.Qty?.ToString("0.00") ?? "0.00")</span>
                 </div>
                 <div class="amount-row">
-                    <span class="amount-label">Quantity (Kgs):</span>
-                    <span class="amount-value">@Model.Qty?.ToString("0.00")</span>
+                    <span class="amount-label">Rate:</span>
+                    <span class="amount-value">₹ @(Model.Rate?.ToString("0.00") ?? "0.00")</span>
                 </div>
                 <div class="amount-row">
                     <span class="amount-label">Amount:</span>
-                    <span class="amount-value">₹ @Model.Amount?.ToString("0.00")</span>
+                    <span class="amount-value">₹ @(Model.Amount?.ToString("0.00") ?? "0.00")</span>
                 </div>
                 <div class="amount-row">
                     <span class="amount-label">Discount:</span>
-                    <span class="amount-value">₹ @Model.Discount?.ToString("0.00")</span>
+                    <span class="amount-value">₹ @(Model.Discount?.ToString("0.00") ?? "0.00 ")</span>
+                </div>
+                <div class="amount-row">
+                    <span class="amount-label">GST:</span>
+                    <span class="amount-value">@Model.GSTName</span>
                 </div>
                 <div class="amount-row" style="border-top: 2px solid #333; border-bottom: 2px solid #333;">
                     <span class="amount-label" style="font-size: 13px;">Final Amount:</span>
-                    <span class="amount-value" style="font-weight: bold; font-size: 13px;">₹ @Model.FinalAmount?.ToString("0.00")</span>
+                    <span class="amount-value" style="font-weight: bold; font-size: 13px;">
+                        ₹ @(Model.FinalAmount?.ToString("0.00") ?? "0.00")
+                    </span>
                 </div>
             </div>
         </div>
@@ -361,5 +399,8 @@
             </p>
         </div>
     </div>
+
+    @*<footer></footer>*@
+
 </body>
 </html>

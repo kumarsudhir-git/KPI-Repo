@@ -761,6 +761,7 @@
           <Property Name="SalesStatus" Type="varchar" MaxLength="50" Nullable="false" />
           <Property Name="AddedOn" Type="datetime" Nullable="false" />
           <Property Name="LastModifiedOn" Type="datetime" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
         </EntityType>
         <EntityType Name="TagColourMaster">
           <Key>
@@ -3157,6 +3158,7 @@
           <Property Name="SalesStatus" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="AddedOn" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="LastModifiedOn" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
           <NavigationProperty Name="SalesMasters" Relationship="KPIWebAPI.FK_SalesMaster_SalesStatusMaster" FromRole="SalesStatusMaster" ToRole="SalesMaster" />
         </EntityType>
         <EntityType Name="TagColourMaster">
@@ -4898,6 +4900,7 @@
           <EntitySetMapping Name="SalesStatusMasters">
             <EntityTypeMapping TypeName="KPIWebAPI.SalesStatusMaster">
               <MappingFragment StoreEntitySet="SalesStatusMaster">
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
                 <ScalarProperty Name="LastModifiedOn" ColumnName="LastModifiedOn" />
                 <ScalarProperty Name="AddedOn" ColumnName="AddedOn" />
                 <ScalarProperty Name="SalesStatus" ColumnName="SalesStatus" />
