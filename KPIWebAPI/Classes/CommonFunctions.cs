@@ -3,6 +3,8 @@ using KPILib.Models;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Web;
@@ -545,5 +547,49 @@ namespace KPIWebAPI.Classes
             }
         }
 
+        public static string ConvertAmountToWords(decimal number)
+        {
+            if (number == 0)
+                return "Zero";
+
+            long intPortion = (long)Math.Floor(number);
+            int decimalPortion = (int)Math.Round((number - intPortion) * 100);
+
+            string words = NumberToWords(intPortion);
+
+            if (decimalPortion > 0)
+            {
+                words += " and " + NumberToWords(decimalPortion) + " Paise";
+            }
+
+            return words;
+        }
+        private static string NumberToWords(long number)
+        {
+            if (number == 0) return "";
+
+            if (number < 20)
+            {
+                string[] units = { "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen" };
+                return units[number];
+            }
+
+            if (number < 100)
+            {
+                string[] tens = { "", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety" };
+                return tens[number / 10] + ((number % 10 > 0) ? " " + NumberToWords(number % 10) : "");
+            }
+
+            if (number < 1000)
+                return NumberToWords(number / 100) + " Hundred" + ((number % 100 > 0) ? " " + NumberToWords(number % 100) : "");
+
+            if (number < 100000)
+                return NumberToWords(number / 1000) + " Thousand" + ((number % 1000 > 0) ? " " + NumberToWords(number % 1000) : "");
+
+            if (number < 10000000)
+                return NumberToWords(number / 100000) + " Lakh" + ((number % 100000 > 0) ? " " + NumberToWords(number % 100000) : "");
+
+            return NumberToWords(number / 10000000) + " Crore" + ((number % 10000000 > 0) ? " " + NumberToWords(number % 10000000) : "");
+        }
     }
 }

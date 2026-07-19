@@ -47,6 +47,8 @@ namespace KPILib.Models
         public decimal? Discount { get; set; }
         public decimal? Amount { get; set; }
         public decimal? FinalAmount { get; set; }
+        public string FinalAmountInWords { get; set; }
+
         [Display(Name = "Client Reference No")]
         public string ClientReferenceNo { get; set; }
         [Display(Name = "Terms of Delivery")]

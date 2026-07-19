@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.ComponentModel.DataAnnotations;
 
 namespace KPILib.Models
@@ -12,6 +11,8 @@ namespace KPILib.Models
         In_Production = 30,
         Completed_Closed = 40,
         Dispatched = 60,
+        PartialInStock = 90,
+        InStock = 100,
         Cancelled = 999
     }
 

@@ -81,94 +81,57 @@ namespace KPIWebAPI.Controllers
 
         public IHttpActionResult GetOpenSalesOrderDispatchSummary()
         {
-            var returnValue = new SalesOrderDispatchSummaryResponse();
+            SalesOrderDispatchSummaryResponse returnValue = new SalesOrderDispatchSummaryResponse();
 
             try
             {
-                var readySalesDetails = db.SalesDetails
-                    .Include(x => x.SalesMaster.UserMaster)
-                    .Include(x => x.ProductMaster.ProdReadyStoreds)
-                    .Where(x => x.IsActive
-                        && x.QtyBal > 0
-                        && x.SalesMaster.SalesStatusID < (int)enumSalesStatus.Completed_Closed
-                        && (x.QtyProduced > 0 || x.QtyToDispatch > 0 || x.QtyDispatched > 0))
+                List<SalesDetail> salesDetails = db.SalesDetails
+                    .Where(x => x.SalesStatusID < (int)enumSalesStatus.Completed_Closed && x.QtyBal > 0)
                     .OrderByDescending(x => x.SalesID)
-                    .ThenBy(x => x.SalesDetailsID)
-                    .ToList()
-                    .Where(x => GetReadyQty(x) > 0)
                     .ToList();
 
-                var salesOrders = readySalesDetails
-                    .GroupBy(x => x.SalesID)
-                    .OrderByDescending(x => x.Key)
-                    .ToList();
+                SalesOrderDispatchSummary salesOrderDispatch = new SalesOrderDispatchSummary();
 
-                var locationIds = readySalesDetails
-                    .Select(x => x.SalesMaster.CompanyLocationID)
-                    .Distinct()
-                    .ToList();
-                var companyLocations = db.CompanyLocationMasters
+                foreach (var salesDetail in salesDetails)
+                {
+                    //var companyLocation = salesDetail.SalesMaster.CompanyLocationID;
+                    var companyLocations = db.CompanyLocationMasters
                     .Include(x => x.CompanyMaster)
-                    .Where(x => locationIds.Contains(x.CompanyLocationID))
+                    .Where(x => x.CompanyLocationID == salesDetail.SalesMaster.CompanyLocationID)
                     .ToList()
                     .ToDictionary(x => x.CompanyLocationID, x => x);
-                var dispatchStatusMap = GetDispatchStatusDisplayMap(readySalesDetails.Select(x => x.SalesDetailsID).ToList());
 
-                foreach (var salesOrderGroup in salesOrders)
-                {
-                    var salesOrder = salesOrderGroup.First().SalesMaster;
-                    var openProducts = salesOrderGroup
-                        .OrderBy(x => x.SalesDetailsID)
-                        .ToList();
-                    companyLocations.TryGetValue(salesOrder.CompanyLocationID, out var companyLocation);
+                    companyLocations.TryGetValue(salesDetail.SalesMaster.CompanyLocationID, out var companyLocation);
 
-                    var summary = new SalesOrderDispatchSummary
+                    //CompanyMaster companyMaster = CommonFunctions.GetCompanyMasterById(companyLocation);
+                    var product = salesDetail.ProductMaster;
+                    salesOrderDispatch = new SalesOrderDispatchSummary
                     {
-                        SalesDetailsID = openProducts.FirstOrDefault()?.SalesDetailsID ?? 0,
-                        SalesID = salesOrder.SalesID,
-                        SalesDate = salesOrder.SalesDate,
+                        SalesDetailsID = salesDetail.SalesDetailsID,
+                        SalesID = salesDetail.SalesID,
+                        SalesDate = salesDetail.SalesMaster.SalesDate,
                         CustomerName = companyLocation != null && companyLocation.CompanyMaster != null ? companyLocation.CompanyMaster.CompanyName : string.Empty,
                         LocationName = companyLocation != null ? companyLocation.LocationName : string.Empty,
-                        CommittedDate = salesOrder.CommittedDate,
-                        SalesExecutive = salesOrder.UserMaster != null ? salesOrder.UserMaster.Username : string.Empty,
-                        ProductCount = openProducts.Count
-                    };
-
-                    foreach (var product in openProducts)
-                    {
-                        var readyQty = GetReadyQty(product);
-                        summary.Products.Add(new SalesOrderDispatchProduct
+                        ProductDisplay = product?.ProductName ?? string.Empty,
+                        PackagingDisplay = salesDetail.Package ?? string.Empty,
+                        CommittedDate = salesDetail.SalesMaster.CommittedDate,
+                        SalesExecutive = salesDetail.SalesMaster.UserMaster?.Username ?? string.Empty,
+                        ProductCount = salesDetail.SalesMaster.SalesDetails.Count(x => x.IsActive),
+                        Products = new List<SalesOrderDispatchProduct>
                         {
-                            SalesDetailsID = product.SalesDetailsID,
-                            ProductID = product.ProductID,
-                            ProductName = product.ProductMaster != null ? product.ProductMaster.ProductName : string.Empty,
-                            Packaging = product.Package,
-                            Quantity = product.QtyBal,
-                            ReadyQty = readyQty,
-                            Color = product.Color,
-                            Gms = product.Gms,
-                            Instructions = product.Instructions,
-                            DispatchStatus = dispatchStatusMap.ContainsKey(product.SalesDetailsID) ? dispatchStatusMap[product.SalesDetailsID] : string.Empty,
-                            CanDispatch = readyQty > 0
-                        });
-                    }
-
-                    if (summary.ProductCount == 1)
-                    {
-                        var product = summary.Products.First();
-                        summary.ProductDisplay = product.ProductName;
-                        summary.PackagingDisplay = product.Packaging;
-                    }
-                    else
-                    {
-                        summary.ProductDisplay = summary.ProductCount + " Products";
-                        summary.PackagingDisplay = string.Join(", ", summary.Products
-                            .Select(x => x.Packaging)
-                            .Where(x => !string.IsNullOrWhiteSpace(x))
-                            .Distinct());
-                    }
-
-                    returnValue.data.Add(summary);
+                            new SalesOrderDispatchProduct
+                            {
+                                ProductID = product?.ProductID ?? 0,
+                                ProductName = product?.ProductName ?? string.Empty,
+                                Packaging = salesDetail.Package ?? string.Empty,
+                                Quantity = salesDetail.Qty,
+                                ReadyQty = salesDetail.QtyToDispatch,
+                                Color = product?.Colour ?? string.Empty,
+                                Gms = product?.IncomingProductName ?? string.Empty,
+                            }
+                        }
+                    };
+                    returnValue.data.Add(salesOrderDispatch);
                 }
 
                 returnValue.Response.IsSuccessful();
@@ -311,62 +274,7 @@ namespace KPIWebAPI.Controllers
             try
             {
                 var detailId = salesDetailsId.GetValueOrDefault();
-                var data = detailId > 0
-                    ? db.SalesDispatchTransporterDetails.Where(x => x.SalesDetailsID == detailId).OrderByDescending(x => x.DispatchDate).FirstOrDefault()
-                    : null;
-                if (data != null)
-                {
-                    returnValue.transporterDetailsMasterObj = mapper.Map<SalesDispatchTransporterDetailsMaster>(data);
-                }
 
-                var salesMasterData = db.SalesMasters.SingleOrDefault(x => x.SalesID == salesId);
-                if (salesMasterData != null)
-                {
-                    returnValue.transporterDetailsMasterObj.SalesMasterObj = mapper.Map<KPILib.Models.SalesMaster>(salesMasterData);
-
-                    if (returnValue.transporterDetailsMasterObj.SalesMasterObj.CompanyLocationID != 0)
-                    {
-                        CompanyMaster companyMaster = CommonFunctions.GetCompanyMasterById(returnValue.transporterDetailsMasterObj.SalesMasterObj.CompanyLocationID);
-
-                        if (companyMaster != null)
-                        {
-                            returnValue.transporterDetailsMasterObj.SalesMasterObj.CompanyLocation = companyMaster.CompanyName;
-                        }
-                    }
-
-                    var salesDetailsData = db.SalesDetails.Where(x => x.SalesID == salesId);
-                    if (detailId > 0)
-                    {
-                        salesDetailsData = salesDetailsData.Where(x => x.SalesDetailsID == detailId);
-                    }
-
-                    returnValue.transporterDetailsMasterObj.SalesDetailListObj = salesDetailsData
-                        .ToList()
-                        .Select(x =>
-                        {
-                            var salesDetail = mapper.Map<SalesDetails>(x);
-                            salesDetail.ProductName = x.ProductMaster != null ? x.ProductMaster.ProductName : string.Empty;
-                            salesDetail.ReadyQty = GetReadyQty(x);
-                            salesDetail.SalesStatusName = x.SalesStatusID > 0 ? x.SalesMaster.SalesStatusMaster.SalesStatus : string.Empty;
-                            return salesDetail;
-                        })
-                        .ToList();
-                    if (returnValue.transporterDetailsMasterObj.SalesDetailsID == 0 && detailId > 0)
-                    {
-                        returnValue.transporterDetailsMasterObj.SalesDetailsID = detailId;
-                    }
-                    if (detailId > 0)
-                    {
-                        var selectedLine = returnValue.transporterDetailsMasterObj.SalesDetailListObj
-                            .FirstOrDefault(x => x.SalesDetailsID == detailId);
-                        if (selectedLine != null)
-                        {
-                            returnValue.transporterDetailsMasterObj.DispatchQty = selectedLine.QtyToDispatch > 0
-                                ? selectedLine.QtyToDispatch
-                                : selectedLine.ReadyQty;
-                        }
-                    }
-                }
 
                 returnValue.responseObj.IsSuccessful();
             }
@@ -407,11 +315,11 @@ namespace KPIWebAPI.Controllers
 
                     if (requestedDispatchQty > 0)
                     {
-                        var readyQty = GetReadyQty(selectedSalesDetail);
-                        if (requestedDispatchQty > readyQty)
-                        {
-                            throw new InvalidOperationException("Dispatch quantity cannot be greater than ready quantity.");
-                        }
+                        //var readyQty = GetReadyQty(selectedSalesDetail);
+                        //if (requestedDispatchQty > readyQty)
+                        //{
+                        //    throw new InvalidOperationException("Dispatch quantity cannot be greater than ready quantity.");
+                        //}
 
                         if (requestedDispatchQty > selectedSalesDetail.QtyBal)
                         {
@@ -448,10 +356,10 @@ namespace KPIWebAPI.Controllers
 
                     db.SaveChanges();
 
-                    if (IsDispatchCompleted(dispatchDetailObj.DispatchStatus))
-                    {
-                        CompleteDispatch(dispatchDetailObj);
-                    }
+                    //if (IsDispatchCompleted(dispatchDetailObj.DispatchStatus))
+                    //{
+                    CompleteDispatch(dispatchDetailObj);
+                    //}
 
                     transaction.Commit();
                     returnValue.responseObj.IsSuccessful();
@@ -532,37 +440,37 @@ namespace KPIWebAPI.Controllers
                 throw new InvalidOperationException("No quantity is marked for dispatch for this sales order line.");
             }
 
-            var availableStock = salesDetail.ProductMaster.ProdReadyStoreds.Where(x => x.Qty > 0).Sum(x => x.Qty);
-            if (availableStock < dispatchQty)
-            {
-                throw new InvalidOperationException("Dispatch quantity cannot be completed because produced stock is not sufficient.");
-            }
+            //var availableStock = salesDetail.ProductMaster.ProdReadyStoreds.Where(x => x.Qty > 0).Sum(x => x.Qty);
+            //if (availableStock < dispatchQty)
+            //{
+            //    throw new InvalidOperationException("Dispatch quantity cannot be completed because produced stock is not sufficient.");
+            //}
 
-            var remainingQty = dispatchQty;
+            //var remainingQty = dispatchQty;
             var timestamp = transporterDetail.DispatchDate ?? DateTime.Now;
-            var stockEntries = salesDetail.ProductMaster.ProdReadyStoreds
-                .Where(x => x.Qty > 0)
-                .OrderBy(x => x.RcvdDate)
-                .ThenBy(x => x.ProdReadyStoredID)
-                .ToList();
+            //var stockEntries = salesDetail.ProductMaster.ProdReadyStoreds
+            //    .Where(x => x.Qty > 0)
+            //    .OrderBy(x => x.RcvdDate)
+            //    .ThenBy(x => x.ProdReadyStoredID)
+            //    .ToList();
 
-            foreach (var stockEntry in stockEntries)
-            {
-                if (remainingQty <= 0)
-                {
-                    break;
-                }
+            //foreach (var stockEntry in stockEntries)
+            //{
+            //    if (remainingQty <= 0)
+            //    {
+            //        break;
+            //    }
 
-                var qtyToConsume = Math.Min(stockEntry.Qty, remainingQty);
-                stockEntry.Qty -= qtyToConsume;
-                db.Entry(stockEntry).State = EntityState.Modified;
-                remainingQty -= qtyToConsume;
-            }
+            //    var qtyToConsume = Math.Min(stockEntry.Qty, remainingQty);
+            //    stockEntry.Qty -= qtyToConsume;
+            //    db.Entry(stockEntry).State = EntityState.Modified;
+            //    remainingQty -= qtyToConsume;
+            //}
 
-            if (remainingQty > 0)
-            {
-                throw new InvalidOperationException("Unable to allocate the full dispatch quantity from ready stock.");
-            }
+            //if (remainingQty > 0)
+            //{
+            //    throw new InvalidOperationException("Unable to allocate the full dispatch quantity from ready stock.");
+            //}
 
             db.SalesDispatchDetails.Add(new SalesDispatchDetail
             {
@@ -576,7 +484,7 @@ namespace KPIWebAPI.Controllers
 
             salesDetail.QtyDispatched += dispatchQty;
             salesDetail.QtyBal = Math.Max(0, salesDetail.QtyBal - dispatchQty);
-            salesDetail.QtyToDispatch = 0;
+            salesDetail.QtyToDispatch -= dispatchQty;
             db.Entry(salesDetail).State = EntityState.Modified;
 
             RecalculateSalesStatuses(salesDetail.SalesMaster);

@@ -409,10 +409,10 @@ namespace KPIWebAPI.Controllers
 
                         productionProgram.MachineID = availableMachine.Value;
                         productionProgram.InProductionQty += iProduceQty;
-                        db.Entry(productionProgram).State = System.Data.Entity.EntityState.Modified;
+                        db.Entry(productionProgram).State = EntityState.Modified;
 
                         salesDetail.QtyInProduction += iProduceQty;
-                        db.Entry(salesDetail).State = System.Data.Entity.EntityState.Modified;
+                        db.Entry(salesDetail).State = EntityState.Modified;
                         RecalculateSalesStatuses(salesDetail.SalesMaster);
                         db.SaveChanges();
 
@@ -776,18 +776,19 @@ namespace KPIWebAPI.Controllers
                         }
                         productionProgram.ProductQtyCompleted += iProducedNow;
                         productionProgram.LastModifiedOn = timestamp;
-                        db.Entry(productionProgram).State = System.Data.Entity.EntityState.Modified;
+                        db.Entry(productionProgram).State = EntityState.Modified;
 
                         if (salesDetail != null)
                         {
                             salesDetail.QtyInProduction = Math.Max(0, salesDetail.QtyInProduction - iProducedNow);
                             salesDetail.QtyProduced += iProducedNow;
-                            db.Entry(salesDetail).State = System.Data.Entity.EntityState.Modified;
+                            salesDetail.QtyToDispatch += iProducedNow;
+                            db.Entry(salesDetail).State = EntityState.Modified;
                         }
 
                         programBatch.ProductQtyCompleted += iProducedNow;
                         programBatch.InProductionQty -= iProducedNow;
-                        db.Entry(programBatch).State = System.Data.Entity.EntityState.Modified;
+                        db.Entry(programBatch).State = EntityState.Modified;
 
                         //if (productionProgram.ProductQtyCompleted >= productionProgram.ProductQty)
                         if (programBatch.InProductionQty == 0)
@@ -945,7 +946,7 @@ namespace KPIWebAPI.Controllers
                 ? (int)enumSalesStatus.Completed_Closed
                 : activeSalesDetails.Max(x => x.SalesStatusID);
 
-            db.Entry(salesMaster).State = System.Data.Entity.EntityState.Modified;
+            db.Entry(salesMaster).State = EntityState.Modified;
         }
 
         private void RecalculateSalesStatuses(SalesMaster salesMaster)

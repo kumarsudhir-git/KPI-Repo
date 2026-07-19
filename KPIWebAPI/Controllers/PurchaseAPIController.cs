@@ -193,6 +193,7 @@ namespace KPIWebAPI.Controllers
                     o.Status = data.PurchaseStatusMaster.PurchaseStatus;
                     o.User = data.UserMaster.Username;
                     o.CompanyLocation = vendorMaster?.Address;
+                    o.FinalAmountInWords = CommonFunctions.ConvertAmountToWords(data.FinalAmount ?? 0);
 
                     if (!string.IsNullOrEmpty(data.GST))
                     {

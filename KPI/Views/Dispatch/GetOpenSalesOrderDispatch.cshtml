@@ -38,7 +38,13 @@
                 var readyQty = item.Products.Sum(x => x.ReadyQty);
                 var canDispatch = item.Products.Any(x => x.CanDispatch);
                 <tr>
-                    <td @Html.Raw(item.ProductCount == 1 ? "onclick='loadSalesDispatchDetailData(" + Json.Encode(item) + ")'" : "onclick='showProductDetails(" + Json.Encode(item) + ")'")> <a href="#"> @item.SalesID </a> </td>
+                    @*<td @Html.Raw(item.ProductCount == 1 ? "onclick='loadSalesDispatchDetailData(" + Json.Encode(item) + ")'" : "onclick='showProductDetails(" + Json.Encode(item) + ")'")> <a href="#"> @item.SalesID </a> </td>*@
+                    <td>
+                        <a href="#"
+                           onclick='loadSalesDispatchDetailData(@Html.Raw(Json.Encode(item)))'>
+                            @item.SalesID
+                        </a>
+                    </td>
                     <td>@item.SalesDate.ToString("dd-MMM-yyyy")</td>
                     <td>@item.CustomerName</td>
                     <td>@item.LocationName</td>
