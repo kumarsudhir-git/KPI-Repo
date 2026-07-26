@@ -17,7 +17,7 @@
 </div>
 
 <div class="table-responsive">
-    <table class="table table-sm table-striped table-hover">
+    <table class="table table-sm table-striped table-hover AddDataTable">
         <thead>
             <tr>
                 <th>SO No</th>
@@ -35,8 +35,9 @@
         <tbody>
             @foreach (var item in Model)
             {
-                var readyQty = item.Products.Sum(x => x.ReadyQty);
-                var canDispatch = item.Products.Any(x => x.CanDispatch);
+                var readyQty = item.QtyBal;
+                //var canDispatch = item.Products.Any(x => x.CanDispatch);
+                var canDispatch = readyQty > 0;
                 <tr>
                     @*<td @Html.Raw(item.ProductCount == 1 ? "onclick='loadSalesDispatchDetailData(" + Json.Encode(item) + ")'" : "onclick='showProductDetails(" + Json.Encode(item) + ")'")> <a href="#"> @item.SalesID </a> </td>*@
                     <td>
@@ -65,14 +66,15 @@
                     <td>
                         @if (canDispatch)
                         {
-                            if (item.ProductCount == 1)
-                            {
-                                <button type="button" class="btn btn-sm btn-primary" onclick='loadSalesDispatchDetailData(@Html.Raw(Json.Encode(new { SalesID = item.SalesID, SalesDetailsID = item.SalesDetailsID })))'>Dispatch</button>
-                            }
-                            else
-                            {
-                                <button type="button" class="btn btn-sm btn-primary" onclick='showProductDetails(@Html.Raw(Json.Encode(item)))'>Select Product</button>
-                            }
+                            <button type="button" class="btn btn-sm btn-primary" onclick='loadSalesDispatchDetailData(@Html.Raw(Json.Encode(new { SalesID = item.SalesID, SalesDetailsID = item.SalesDetailsID })))'>Dispatch</button>
+                            @*if (item.ProductCount == 1)
+                                {
+                                    <button type="button" class="btn btn-sm btn-primary" onclick='loadSalesDispatchDetailData(@Html.Raw(Json.Encode(new { SalesID = item.SalesID, SalesDetailsID = item.SalesDetailsID })))'>Dispatch</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm btn-primary" onclick='showProductDetails(@Html.Raw(Json.Encode(item)))'>Select Product</button>
+                                }*@
                         }
                         else
                         {

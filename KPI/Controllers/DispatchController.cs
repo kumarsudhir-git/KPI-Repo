@@ -132,10 +132,14 @@ namespace KPI.Controllers
                 return View("Error");
             }
         }
-        
+
         [HttpPost]
         public ActionResult SaveSalesDispatchDetailData(SalesDispatchTransporterDetailsMaster salesDispatchDetailMaster, HttpPostedFileBase DocketImageFile)
         {
+            if (salesDispatchDetailMaster.SalesID == 0)
+            {
+                salesDispatchDetailMaster.SalesID = salesDispatchDetailMaster.SalesDetailListObj.First().SalesID;
+            }
             if (DocketImageFile != null && DocketImageFile.ContentLength > 0)
             {
                 string folderPath = Server.MapPath("~/Uploads/Dockets/");

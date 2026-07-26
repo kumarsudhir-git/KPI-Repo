@@ -68,7 +68,5 @@ namespace KPI.Filters
                                 });
             }
         }
-
-
     }
 }

@@ -102,7 +102,7 @@ namespace KPILib.Models
              this.SalesDetailListObj = new List<SalesDetails>();
         }
         public int SDTRDId { get; set; }
-        public int SalesDetailsID { get; set; }
+        public int SalesID { get; set; }
         [Required(ErrorMessage = "Required")]
         public string Transporter { get; set; }
         [Required(ErrorMessage = "Required")]
@@ -140,6 +140,14 @@ namespace KPILib.Models
         public DateTime? CommittedDate { get; set; }
         public string SalesExecutive { get; set; }
         public int ProductCount { get; set; }
+        public int Qty { get; set; }
+        public int QtyBlocked { get; set; }
+        public int QtyRMBlocked { get; set; }
+        public int QtyInProduction { get; set; }
+        public int QtyProduced { get; set; }
+        public int QtyToDispatch { get; set; }
+        public int QtyDispatched { get; set; }
+        public int QtyBal { get; set; }
         public List<SalesOrderDispatchProduct> Products { get; set; }
     }
 
@@ -156,6 +164,10 @@ namespace KPILib.Models
         public string Instructions { get; set; }
         public string DispatchStatus { get; set; }
         public bool CanDispatch { get; set; }
+        public int QtyBlocked { get; set; }
+        public int QtyProduced { get; set; }
+        public int QtyInProduction { get; set; }
+        public int QtyDispatched { get; set; }
     }
 
     public class SalesOrderDispatchSummaryResponse

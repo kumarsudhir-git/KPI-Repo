@@ -412,6 +412,7 @@ namespace KPIWebAPI.Controllers
                         db.Entry(productionProgram).State = EntityState.Modified;
 
                         salesDetail.QtyInProduction += iProduceQty;
+                        salesDetail.SalesStatusID = (int)enumSalesStatus.Awaiting_Production;
                         db.Entry(salesDetail).State = EntityState.Modified;
                         RecalculateSalesStatuses(salesDetail.SalesMaster);
                         db.SaveChanges();
@@ -783,6 +784,7 @@ namespace KPIWebAPI.Controllers
                             salesDetail.QtyInProduction = Math.Max(0, salesDetail.QtyInProduction - iProducedNow);
                             salesDetail.QtyProduced += iProducedNow;
                             salesDetail.QtyToDispatch += iProducedNow;
+                            salesDetail.SalesStatusID = (int)enumSalesStatus.In_Production;
                             db.Entry(salesDetail).State = EntityState.Modified;
                         }
 

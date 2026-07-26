@@ -699,7 +699,7 @@
             <PropertyRef Name="SDTRDId" />
           </Key>
           <Property Name="SDTRDId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="SalesDetailsID" Type="int" />
+          <Property Name="SalesID" Type="int" />
           <Property Name="Transporter" Type="nvarchar" MaxLength="150" />
           <Property Name="TransportationCharge" Type="decimal" Precision="18" Scale="2" />
           <Property Name="DispatchDate" Type="datetime" />
@@ -3093,7 +3093,7 @@
             <PropertyRef Name="SDTRDId" />
           </Key>
           <Property Name="SDTRDId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="SalesDetailsID" Type="Int32" />
+          <Property Name="SalesID" Type="Int32" />
           <Property Name="Transporter" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
           <Property Name="TransportationCharge" Type="Decimal" Precision="18" Scale="2" />
           <Property Name="DispatchDate" Type="DateTime" Precision="3" />
@@ -4852,7 +4852,7 @@
                 <ScalarProperty Name="DispatchDate" ColumnName="DispatchDate" />
                 <ScalarProperty Name="TransportationCharge" ColumnName="TransportationCharge" />
                 <ScalarProperty Name="Transporter" ColumnName="Transporter" />
-                <ScalarProperty Name="SalesDetailsID" ColumnName="SalesDetailsID" />
+                <ScalarProperty Name="SalesID" ColumnName="SalesID" />
                 <ScalarProperty Name="SDTRDId" ColumnName="SDTRDId" />
               </MappingFragment>
             </EntityTypeMapping>

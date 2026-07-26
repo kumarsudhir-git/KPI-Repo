@@ -22,6 +22,7 @@
                 margin-bottom: 5px;
             }
     </style>
+
 }
 
 <div class="SalesDispatchDetailData">
@@ -38,11 +39,9 @@
 
             <input type="file" id="DocketImageFile" name="DocketImageFile" accept="image/*" class="form-control" />
 
-            @Html.HiddenFor(model => model.SDTRDId)
-            @Html.HiddenFor(model => model.SalesDetailsID)
-            @Html.HiddenFor(model => model.DispatchQty)
-            @Html.HiddenFor(model => model.SalesMasterObj.SalesID)
-            @Html.HiddenFor(model => model.DocketPhotoPath)
+            @Html.HiddenFor(model => model.SDTRDId, Model.SDTRDId)
+            @Html.HiddenFor(model => model.SalesID, Model.SalesID)
+            @Html.HiddenFor(model => model.SalesMasterObj.SalesID, Model.SalesMasterObj.SalesID)
         </div>
 
         <!-- MAIN GRID -->
@@ -225,14 +224,17 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in Model.SalesDetailListObj)
+                            @for (int i = 0; i < Model.SalesDetailListObj.Count; i++)
                             {
+                                var item = Model.SalesDetailListObj[i];
                                 var defaultDispatchQty = item.QtyToDispatch > 0 ? item.QtyToDispatch : item.ReadyQty;
-                                var isSelectedLine = Model.SalesDetailsID == item.SalesDetailsID;
+                                var isSelectedLine = Model.SalesID == item.SalesDetailsID;
                                 <tr class="dispatch-line-row @(isSelectedLine ? "table-primary" : "")" data-salesdetailsid="@item.SalesDetailsID" data-productname="@item.ProductName" data-readyqty="@item.ReadyQty">
+                                    @Html.HiddenFor(m => m.SalesDetailListObj[i].SalesDetailsID)
+                                    @Html.HiddenFor(m => m.SalesDetailListObj[i].SalesID)
                                     <td>@item.ProductName</td>
                                     <td>@item.Color</td>
-                                    <td>@item.Gms</td>
+                                    <td>@item.GMSName</td>
                                     <td>@item.Qty</td>
                                     <td>@item.ReadyQty</td>
                                     <td>@item.QtyDispatched</td>
@@ -241,24 +243,36 @@
                                     <td>@(item.SampleReq ? "Yes" : "No")</td>
                                     <td>@item.Instructions</td>
                                     <td>@item.SalesStatusName</td>
-                                    <td style="width:130px;">
-                                        <input type="number"
-                                               class="form-control dispatch-qty-input"
-                                               min="0"
-                                               max="@item.ReadyQty"
-                                               value="@(isSelectedLine ? Model.DispatchQty : defaultDispatchQty)"
-                                               data-salesdetailsid="@item.SalesDetailsID"
-                                               data-productname="@item.ProductName"
-                                               data-readyqty="@item.ReadyQty" />
+                                    <td>
+                                        @Html.TextBoxFor(m => m.SalesDetailListObj[i].QtyToDispatch,
+                                                        new
+                                                        {
+                                                            @class = "form-control",
+                                                            type = "number",
+                                                            min = "0",
+                                                            max = item.ReadyQty
+                                                        })
+                                        @Html.ValidationMessageFor(m => m.SalesDetailListObj[i].QtyToDispatch, "", new { @class = "text-danger" })
                                     </td>
+                                    @*<td style="width:130px;">
+                                            <input type="number"
+                                                   class="form-control dispatch-qty-input"
+                                                   min="0"
+                                                   max="@item.ReadyQty"
+                                                   value="@(isSelectedLine ? Model.DispatchQty : defaultDispatchQty)"
+                                                   data-salesdetailsid="@item.SalesDetailsID"
+                                                   data-productname="@item.ProductName"
+                                                   data-readyqty="@item.ReadyQty" />
+                                        </td>*@
                                     <td>
                                         @if (item.ReadyQty > 0)
                                         {
-                                            <button type="button"
-                                                    class="btn btn-sm btn-primary"
-                                                    onclick="selectDispatchLine(@item.SalesDetailsID, '@HttpUtility.JavaScriptStringEncode(item.ProductName)', @item.ReadyQty)">
-                                                Use Qty
-                                            </button>
+                                            <span class="text-muted">Ready to dispatch</span>
+                                            @*<button type="button"
+                                                        class="btn btn-sm btn-primary"
+                                                        onclick="selectDispatchLine(this,@item.SalesDetailsID, '@HttpUtility.JavaScriptStringEncode(item.ProductName)', @item.ReadyQty)">
+                                                    Use Qty
+                                                </button>*@
                                         }
                                         else
                                         {
@@ -319,7 +333,7 @@
         }
     }
 
-    function selectDispatchLine(salesDetailsId, productName, readyQty) {
+    function selectDispatchLine(obj, salesDetailsId, productName, readyQty) {
         var $input = $(".dispatch-qty-input[data-salesdetailsid='" + salesDetailsId + "']");
         var qty = parseInt($input.val(), 10) || 0;
 
@@ -337,7 +351,7 @@
         }
 
         $("#SalesDetailsID").val(salesDetailsId);
-        $("#DispatchQty").val(qty);
+        //$("#DispatchQty").val(qty);
         $(".dispatch-line-row").removeClass("table-primary");
         $(".dispatch-line-row[data-salesdetailsid='" + salesDetailsId + "']").addClass("table-primary");
         updateSelectedDispatchSummary(productName, qty);
@@ -358,32 +372,32 @@
         }
 
         if ($("#SalesDetailsID").val() === $(this).data("salesdetailsid").toString()) {
-            $("#DispatchQty").val(currentQty);
+            //$("#DispatchQty").val(currentQty);
             updateSelectedDispatchSummary($(this).data("productname"), currentQty);
         }
     });
 
-    $("#btnSaveDispatchDetail").on("click", function (e) {
-        if ($("#DispatchStatus").val() === "ST002") {
-            var dispatchQty = parseInt($("#DispatchQty").val(), 10) || 0;
-            if (!(parseInt($("#SalesDetailsID").val(), 10) > 0) || dispatchQty <= 0) {
-                e.preventDefault();
-                alert("Select a product line and dispatch quantity before saving DONE status.");
-            }
-        }
-    });
+    //$("#btnSaveDispatchDetail").on("click", function (e) {
+    //    if ($("#DispatchStatus").val() === "ST002") {
+    //    //    var dispatchQty = parseInt($("#DispatchQty").val(), 10) || 0;
+    //    //    if (!(parseInt($("#SalesDetailsID").val(), 10) > 0) || dispatchQty <= 0) {
+    //    //        e.preventDefault();
+    //    //        alert("Select a product line and dispatch quantity before saving DONE status.");
+    //    //    }
+    //    //}
+    //});
 
-    $(function () {
-        var selectedSalesDetailsId = parseInt($("#SalesDetailsID").val(), 10) || 0;
-        if (selectedSalesDetailsId > 0) {
-            var $selectedInput = $(".dispatch-qty-input[data-salesdetailsid='" + selectedSalesDetailsId + "']");
-            if ($selectedInput.length) {
-                selectDispatchLine(
-                    selectedSalesDetailsId,
-                    $selectedInput.data("productname"),
-                    parseInt($selectedInput.data("readyqty"), 10) || 0);
-            }
-        }
-    });
+    //$(function () {
+    //    var selectedSalesDetailsId = parseInt($("#SalesDetailsID").val(), 10) || 0;
+    //    if (selectedSalesDetailsId > 0) {
+    //        var $selectedInput = $(".dispatch-qty-input[data-salesdetailsid='" + selectedSalesDetailsId + "']");
+    //        if ($selectedInput.length) {
+    //            selectDispatchLine(
+    //                selectedSalesDetailsId,
+    //                $selectedInput.data("productname"),
+    //                parseInt($selectedInput.data("readyqty"), 10) || 0);
+    //        }
+    //    }
+    //});
 
 </script>

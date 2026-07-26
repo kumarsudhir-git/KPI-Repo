@@ -19,7 +19,7 @@ namespace KPILib.Models
         public string Color { get; set; }
         [Required(ErrorMessage = "Required")]
         public string Gms { get; set; }
-        public string GMSInfo { get; set; }
+        public string GMSName { get; set; }
         public string Package { get; set; }
         public string Rate { get; set; }
         public bool SampleReq { get; set; }
@@ -28,6 +28,9 @@ namespace KPILib.Models
         public int QtyDispatched { get; set; }
         public int QtyBal { get; set; }
         public int ReadyQty { get; set; }
+        public int QtyBlocked { get; set; }
+        public int QtyRMBlocked { get; set; }
+        public int QtyInProduction { get; set; }
         [Display(Name = "Status")]
         public int SalesStatusID { get; set; }
         public string SalesStatusName { get; set; }

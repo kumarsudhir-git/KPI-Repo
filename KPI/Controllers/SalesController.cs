@@ -63,11 +63,11 @@ namespace KPI.Controllers
                 {
                     ViewData["Colour"] = new SelectList(colorLookUpMaster.lookupMasterList, "LookUpValue", "LookUpName");
                 }
-                LookUpMasterResponse GSMLookUpMaster = KPIAPIManager.GetLookUpData(ApplicationConstants.GMSTypeLookUp);
-                if (GSMLookUpMaster != null && GSMLookUpMaster.Response.ResponseCode == 200)
-                {
-                    ViewData["GMS"] = new SelectList(GSMLookUpMaster.lookupMasterList, "LookUpValue", "LookUpName");
-                }
+                //LookUpMasterResponse GSMLookUpMaster = KPIAPIManager.GetLookUpData(ApplicationConstants.GMSTypeLookUp);
+                //if (GSMLookUpMaster != null && GSMLookUpMaster.Response.ResponseCode == 200)
+                //{
+                //    ViewData["GMS"] = new SelectList(GSMLookUpMaster.lookupMasterList, "LookUpValue", "LookUpName");
+                //}
                 RackMastersResponse rackMasterRspns = KPIAPIManager.GetRackMastersData();
                 if (rackMasterRspns != null && rackMasterRspns.Response.ResponseCode == 200)
                 {

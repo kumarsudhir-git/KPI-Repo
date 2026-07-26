@@ -547,6 +547,26 @@ namespace KPIWebAPI.Classes
             }
         }
 
+        public static List<SalesDetail> GetSalesDetailsFromSalesId(int SalesId = 0)
+        {
+            using (KPIEntities db = new KPIEntities())
+            {
+                List<SalesDetail> salesDetails = db.SalesDetails
+                                                .AsNoTracking()
+                                                .Include(x => x.SalesMaster)
+                                                .Include(x => x.SalesMaster.UserMaster)
+                                                .Include(x => x.ProductMaster)
+                                                .Where(x => x.IsActive
+                                                         && x.QtyToDispatch > 0
+                                                         && x.SalesStatusID != (int)enumSalesStatus.Completed_Closed
+                                                         && x.SalesStatusID != (int)enumSalesStatus.Cancelled
+                                                         && (SalesId == 0 || x.SalesID == SalesId))
+                                                .OrderByDescending(x => x.SalesID)
+                                                .ToList();
+                return salesDetails;
+            }
+        }
+
         public static string ConvertAmountToWords(decimal number)
         {
             if (number == 0)
