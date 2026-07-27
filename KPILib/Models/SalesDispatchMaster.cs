@@ -107,6 +107,7 @@ namespace KPILib.Models
         public string Transporter { get; set; }
         [Required(ErrorMessage = "Required")]
         public decimal? TransportationCharge { get; set; }
+        [Required(ErrorMessage = "Required")]
         public DateTime? DispatchDate { get; set; }
         public string DocketNo { get; set; }
         public string VehicleNo { get; set; }

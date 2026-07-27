@@ -21,6 +21,10 @@
                 object-fit: cover;
                 margin-bottom: 5px;
             }
+        .dispatchQty {
+            width: 120px !important;
+            min-width: 120px;
+        }
     </style>
 
 }
@@ -154,14 +158,14 @@
                     @Html.ValidationMessageFor(model => model.PackedBy, "", new { @class = "text-danger" })
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="form-group">
-                    <label>Selected Dispatch</label>
-                    <div id="selectedDispatchSummary" class="form-control" style="height:auto; min-height:34px;">
-                        Select a product line below
+            @*<div class="col-md-3">
+                    <div class="form-group">
+                        <label>Selected Dispatch</label>
+                        <div id="selectedDispatchSummary" class="form-control" style="height:auto; min-height:34px;">
+                            Select a product line below
+                        </div>
                     </div>
-                </div>
-            </div>
+                </div>*@
             <div class="col-md-3">
                 <div class="form-group">
                     <label>&nbsp;</label>
@@ -248,7 +252,7 @@
                                         @Html.TextBoxFor(m => m.SalesDetailListObj[i].QtyToDispatch,
                                                         new
                                                         {
-                                                            @class = "form-control",
+                                                            @class = "form-control dispatchQty",
                                                             type = "number",
                                                             min = "0",
                                                             max = item.ReadyQty
