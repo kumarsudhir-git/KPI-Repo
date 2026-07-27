@@ -62,6 +62,14 @@ namespace KPI.Controllers
         [HttpGet]
         public ActionResult GetDispatchedHistory(DateTime? fromDate = null, DateTime? toDate = null, int page = 1, int pageSize = 20)
         {
+            if (fromDate == null)
+            {
+                fromDate = DateTime.Today.AddDays(-30); // Default to 30 days ago
+            }
+            if (toDate == null)
+            {
+                toDate = DateTime.Today; // Default to today
+            }
             var response = KPIAPIManager.GetDispatchedHistory(fromDate, toDate);
             if (response.Response.ResponseCode == 200)
             {

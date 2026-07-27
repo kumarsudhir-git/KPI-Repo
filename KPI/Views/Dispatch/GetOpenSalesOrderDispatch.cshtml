@@ -25,7 +25,7 @@
                 <th>Cust Name</th>
                 <th>Location</th>
                 <th>Product Details</th>
-                <th>Packaging</th>
+                @*<th>Packaging</th>*@
                 <th>Ready Qty</th>
                 <th>Committed Date</th>
                 <th>Sales Executive</th>
@@ -35,7 +35,7 @@
         <tbody>
             @foreach (var item in Model)
             {
-                var readyQty = item.QtyBal;
+                var readyQty = item.QtyToDispatch;
                 //var canDispatch = item.Products.Any(x => x.CanDispatch);
                 var canDispatch = readyQty > 0;
                 <tr>
@@ -59,7 +59,7 @@
                             @item.ProductDisplay
                         }
                     </td>
-                    <td>@item.PackagingDisplay</td>
+                    @*<td>@item.PackagingDisplay</td>*@
                     <td>@readyQty</td>
                     <td>@(item.CommittedDate.HasValue ? item.CommittedDate.Value.ToString("dd-MMM-yyyy") : "-")</td>
                     <td>@item.SalesExecutive</td>

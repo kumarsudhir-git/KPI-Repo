@@ -20,10 +20,12 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Roboto, "Segoe UI", Arial, sans-serif;
             background: #f3f3f3;
             margin: 0;
             padding: 20px 0;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: geometricPrecision;
         }
 
         /* Print button stays outside the document */
@@ -55,19 +57,16 @@
             background: #fff;
         }
 
-        .footer-note {
-            text-align: center;
-            margin-top: 8px;
-            font-size: 10px;
-        }
-
         /* A4 document sheet */
         .container {
             width: 210mm;
             min-height: 297mm;
+            margin: auto;
+            padding: 12mm;
+            display: flex;
+            flex-direction: column;
             margin: 0 auto;
             background: #fff;
-            padding: 12mm;
             box-shadow: 0 0 10px rgba(0,0,0,0.15);
             border: 1px solid #ddd;
         }
@@ -75,8 +74,9 @@
         /* Title */
         .title {
             text-align: center;
-            font-size: 18px;
-            font-weight: bold;
+            font-size: 28px;
+            font-weight: 700;
+            /*font-weight: bold;*/
             margin-bottom: 10px;
         }
 
@@ -91,8 +91,9 @@
             border: 1px solid #000;
             padding: 4px 5px;
             vertical-align: top;
-            font-size: 10px;
-            line-height: 1.3;
+            font-size: 13px;
+            padding: 8px 8px;
+            line-height: 1.45;
         }
 
         /* Header proportions exactly like original */
@@ -113,25 +114,25 @@
         }
 
         .logo {
-            width: 100px;
+            width: 140px;
             height: auto;
             margin-top: 2px;
         }
 
         .company-details h2 {
-            font-size: 13px;
+            font-size: 20px;
             font-weight: bold;
             margin: 0 0 3px 0;
         }
 
         .company-details p {
             margin: 0;
-            font-size: 9px;
-            line-height: 1.25;
+            font-size: 13px;
+            line-height: 1.5;
         }
 
         .voucher-table td {
-            font-size: 9px;
+            font-size: 13px;
             padding: 4px 5px;
         }
 
@@ -144,10 +145,10 @@
         }
 
         /* Print settings */
-        @@page {
+        /*@@page {
             size: A4;
             margin: 0;
-        }
+        }*/
 
         .right {
             text-align: right;
@@ -159,8 +160,8 @@
 
         .amount-words {
             margin-top: 10px;
-            font-size: 10px;
-            line-height: 1.3;
+            font-size: 13px;
+            line-height: 1.6;
         }
 
         .footer-area {
@@ -190,13 +191,18 @@
         }
 
         .footer-note {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
+            margin-top: auto;
+            text-align: center;
+            font-size: 12px;
+            padding-top: 10px;
             font-size: 10px;
             text-align: center;
             white-space: nowrap;
+        }
+
+        .pan-section,
+        .signature-section {
+            font-size: 12px;
         }
 
         .print-button {
@@ -225,46 +231,75 @@
 
         .section-title {
             font-weight: bold;
-            font-size: 10px;
+            font-size: 14px;
             margin-bottom: 2px;
         }
 
+        @@page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
         @@media print {
-            body {
-                background: white;
-                padding: 0;
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
 
-            .container {
+            html,
+            body {
                 width: 210mm;
                 min-height: 297mm;
                 margin: 0;
-                padding: 12mm;
+                padding: 0;
+                background: #fff;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .container {
+                width: 100%;
+                min-height: calc(297mm - 16mm);
+                margin: 0;
+                padding: 0;
                 box-shadow: none;
                 border: none;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .po-wrapper {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .po-border {
+                flex: 1;
+                border: 1px solid #000;
+                display: flex;
+                flex-direction: column;
+            }
+
+            footer {
+                margin-top: auto;
+                text-align: center;
+                font-size: 10px;
+                padding-top: 8px;
             }
 
             .print-button {
                 display: none !important;
             }
 
-            .po-wrapper {
-                width: 100%;
+            table {
+                page-break-inside: auto;
             }
 
-            .po-border {
-                border: 1px solid #000;
-                padding: 8px;
-            }
-
-            .footer-note {
-                margin-top: 6px;
-            }
-
-            .section-title {
-                font-weight: bold;
-                font-size: 10px;
-                margin-bottom: 2px;
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
             }
         }
     </style>
@@ -334,7 +369,14 @@
                     <tr>
                         <td width="65%">
                             <div class="section-title">Consignee (Ship to)</div>
-                            @Model.Consignee
+                            @{
+                                string consigneeName = "KHATRI PLASTIC INDUSTRIES PVT. LTD.";
+                                if (!string.IsNullOrEmpty(Model.Consignee))
+                                {
+                                    consigneeName = Model.Consignee;
+                                }
+                                <span>@consigneeName</span>
+                            }
                         </td>
 
                         <td width="35%" rowspan="2" style="vertical-align: top;">

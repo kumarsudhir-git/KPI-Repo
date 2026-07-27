@@ -2,12 +2,10 @@ using KPILib;
 using KPILib.Models;
 using KPIWebAPI.AuthFilters;
 using KPIWebAPI.Classes;
-using Microsoft.Ajax.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Transactions;
 using System.Web.Http;
 
 namespace KPIWebAPI.Controllers
@@ -21,7 +19,9 @@ namespace KPIWebAPI.Controllers
 
             try
             {
-                var data = db.SalesDetails.Where(x => x.SalesStatusID < (int)enumSalesStatus.Completed_Closed && x.QtyBal > 0).OrderByDescending(x => x.SalesID);
+                var data = db.SalesDetails.Where(x => x.SalesStatusID != (int)enumSalesStatus.Completed_Closed
+                                                && x.SalesStatusID != (int)enumSalesStatus.Cancelled
+                                                && x.QtyBal > 0).OrderByDescending(x => x.SalesID);
 
                 if (id == 1)
                 {
@@ -172,76 +172,88 @@ namespace KPIWebAPI.Controllers
         [HttpGet]
         public IHttpActionResult GetDispatchedHistory(DateTime? fromDate = null, DateTime? toDate = null)
         {
-            var returnValue = new SalesDispatchHistoryResponse();
+            var response = new SalesDispatchHistoryResponse();
 
             try
             {
-                var dispatchDetailsQuery = db.SalesDispatchDetails
-                    .Include(x => x.SalesDetail.SalesMaster.UserMaster)
+                var query = db.SalesDispatchDetails
+                    .AsNoTracking()
+                    .Include(x => x.SalesDetail.SalesMaster)
                     .Include(x => x.SalesDetail.ProductMaster)
                     .AsQueryable();
 
                 if (fromDate.HasValue)
                 {
                     var from = fromDate.Value.Date;
-                    dispatchDetailsQuery = dispatchDetailsQuery.Where(x => DbFunctions.TruncateTime(x.DispatchDate) >= from);
+                    query = query.Where(x =>
+                        DbFunctions.TruncateTime(x.DispatchDate) >= from);
                 }
 
                 if (toDate.HasValue)
                 {
                     var to = toDate.Value.Date;
-                    dispatchDetailsQuery = dispatchDetailsQuery.Where(x => DbFunctions.TruncateTime(x.DispatchDate) <= to);
+                    query = query.Where(x =>
+                        DbFunctions.TruncateTime(x.DispatchDate) <= to);
                 }
 
-                var dispatchDetails = dispatchDetailsQuery
+                var transporterLookup = db.SalesDispatchTransporterDetails
+                    .AsNoTracking()
+                    .ToDictionary(x => x.SalesID);
+
+                //var companyLookup = CommonFunctions.GetCompanyLocationById()
+                //    .AsNoTracking()
+                //    .ToDictionary(x => x.CompanyLocationID);
+
+                var statusLookup = db.LookUpMasters
+                    .AsNoTracking()
+                    .ToDictionary(x => x.LookUpValue);
+
+                response.data = query
                     .OrderByDescending(x => x.DispatchDate)
+                    .ToList()
+                    .Select(x =>
+                    {
+                        transporterLookup.TryGetValue(x.SalesDetail.SalesID, out var transporter);
+                        var company = CommonFunctions.GetCompanyLocationById(x.SalesDetail.SalesMaster.CompanyLocationID);
+                        //companyLookup.TryGetValue(x.SalesDetail.SalesMaster.CompanyLocationID, out var company);
+
+                        return new SalesDispatchHistoryItem
+                        {
+                            SalesDispatchID = x.SalesDispatchID,
+                            SalesID = x.SalesDetail.SalesID,
+                            SalesDetailsID = x.SalesDetailsID,
+                            SalesDate = x.SalesDetail.SalesMaster.SalesDate,
+                            ProductName = x.SalesDetail.ProductMaster.ProductName,
+                            Packaging = x.SalesDetail.Package,
+                            DispatchQty = x.DispatchQty,
+                            DispatchDate = x.DispatchDate,
+
+                            DispatchStatus = transporter != null &&
+                                             statusLookup.ContainsKey(transporter.DispatchStatus)
+                                ? statusLookup[transporter.DispatchStatus].LookUpName
+                                : "",
+
+                            Transporter = transporter?.Transporter,
+                            DocketNo = transporter?.DocketNo,
+                            VehicleNo = transporter?.VehicleNo,
+                            BillNo = transporter?.BillNo,
+                            PackedBy = transporter?.PackedBy,
+
+                            CustomerName = company?.CompanyName,
+                            LocationName = company?.LocationName
+                        };
+                    })
                     .ToList();
 
-                var locationIds = dispatchDetails.Select(x => x.SalesDetail.SalesMaster.CompanyLocationID).Distinct().ToList();
-                var companyLocations = db.CompanyLocationMasters
-                    .Include(x => x.CompanyMaster)
-                    .Where(x => locationIds.Contains(x.CompanyLocationID))
-                    .ToList()
-                    .ToDictionary(x => x.CompanyLocationID, x => x);
-                var salesDetailIds = dispatchDetails.Select(x => x.SalesDetailsID).Distinct().ToList();
-                var transporterDetailsMap = GetLatestTransporterDetailMap(salesDetailIds);
-                var dispatchStatusMap = GetDispatchStatusDisplayMap(salesDetailIds);
-
-                foreach (var dispatch in dispatchDetails)
-                {
-                    transporterDetailsMap.TryGetValue(dispatch.SalesDetailsID, out var transporterDetail);
-                    companyLocations.TryGetValue(dispatch.SalesDetail.SalesMaster.CompanyLocationID, out var companyLocation);
-
-                    returnValue.data.Add(new SalesDispatchHistoryItem
-                    {
-                        SalesDispatchID = dispatch.SalesDispatchID,
-                        SalesID = dispatch.SalesDetail.SalesID,
-                        SalesDetailsID = dispatch.SalesDetailsID,
-                        SalesDate = dispatch.SalesDetail.SalesMaster.SalesDate,
-                        CustomerName = companyLocation != null && companyLocation.CompanyMaster != null ? companyLocation.CompanyMaster.CompanyName : string.Empty,
-                        LocationName = companyLocation != null ? companyLocation.LocationName : string.Empty,
-                        ProductName = dispatch.SalesDetail.ProductMaster != null ? dispatch.SalesDetail.ProductMaster.ProductName : string.Empty,
-                        Packaging = dispatch.SalesDetail.Package,
-                        DispatchQty = dispatch.DispatchQty,
-                        DispatchDate = transporterDetail != null && transporterDetail.DispatchDate.HasValue ? transporterDetail.DispatchDate : dispatch.DispatchDate,
-                        DispatchStatus = dispatchStatusMap.ContainsKey(dispatch.SalesDetailsID) ? dispatchStatusMap[dispatch.SalesDetailsID] : string.Empty,
-                        Transporter = transporterDetail != null ? transporterDetail.Transporter : string.Empty,
-                        DocketNo = transporterDetail != null ? transporterDetail.DocketNo : string.Empty,
-                        VehicleNo = transporterDetail != null ? transporterDetail.VehicleNo : string.Empty,
-                        BillNo = transporterDetail != null ? transporterDetail.BillNo : string.Empty,
-                        PackedBy = transporterDetail != null ? transporterDetail.PackedBy : string.Empty
-                    });
-                }
-
-                returnValue.Response.IsSuccessful();
+                response.Response.IsSuccessful();
             }
             catch (Exception ex)
             {
-                returnValue.Response.ResponseMsg = ex.Message;
+                response.Response.ResponseMsg = ex.Message;
                 CommonLogger.Error(ex, ex.Message);
             }
 
-            return Json(returnValue);
+            return Json(response);
         }
 
         public IHttpActionResult SetNewDispatchBlockValues(Dictionary<string, int> parameters) //(int iSalesDetailsID, int iBlockedQty, int iToDispatchQty)
@@ -572,12 +584,11 @@ namespace KPIWebAPI.Controllers
                     DispatchQty = item.QtyToDispatch,
                     UserID = transporterDetail.UpdatedBy ?? transporterDetail.CreatedBy ?? UserId,
                     DispatchDate = timestamp,
-                    DispatchNotes = GetDispatchStatusDisplay(item.SalesDetailsID)
+                    DispatchNotes = transporterDetail.DispatchStatus//GetDispatchStatusDisplay(item.SalesDetailsID)
                 });
-
-                RecalculateSalesStatuses(transporterDetail.SalesID ?? 0);
             });
 
+            RecalculateSalesStatuses(transporterDetail.SalesID ?? 0);
             //salesDetail.QtyDispatched += dispatchQty;
             //salesDetail.QtyBal = Math.Max(0, salesDetail.QtyBal - dispatchQty);
             //salesDetail.QtyToDispatch -= dispatchQty;

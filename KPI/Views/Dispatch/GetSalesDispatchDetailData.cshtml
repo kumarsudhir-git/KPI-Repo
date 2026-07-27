@@ -232,6 +232,7 @@
                                 <tr class="dispatch-line-row @(isSelectedLine ? "table-primary" : "")" data-salesdetailsid="@item.SalesDetailsID" data-productname="@item.ProductName" data-readyqty="@item.ReadyQty">
                                     @Html.HiddenFor(m => m.SalesDetailListObj[i].SalesDetailsID)
                                     @Html.HiddenFor(m => m.SalesDetailListObj[i].SalesID)
+                                    @Html.HiddenFor(m => m.SalesDetailListObj[i].ProductID)
                                     <td>@item.ProductName</td>
                                     <td>@item.Color</td>
                                     <td>@item.GMSName</td>
