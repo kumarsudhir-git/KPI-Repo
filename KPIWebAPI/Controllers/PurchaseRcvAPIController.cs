@@ -97,9 +97,9 @@ namespace KPIWebAPI.Controllers
                         RcvdByUserID = po.UserID,//1001,
                         ReceivedByUser = allUsers.SingleOrDefault(x => x.UserID == po.UserID)?.Username,
                         User = po.UserMaster.Username,
-                        IsInwardQCCheck = purchaseRcvdMaster.IsInwardQCCheck,
-                        LocationId = purchaseRcvdMaster.LocationId ?? 0,
-                        CompanyLocationId = purchaseRcvdMaster.CompanyLocationId ?? 0,
+                        IsInwardQCCheck = purchaseRcvdMaster?.IsInwardQCCheck ?? false,
+                        LocationId = purchaseRcvdMaster?.LocationId ?? 0,
+                        CompanyLocationId = purchaseRcvdMaster?.CompanyLocationId ?? 0,
                         LineItems = new List<PurchaseRcvDet>()
                     };
 
