@@ -23,8 +23,8 @@ namespace KPILib.Models
         public int SalesID { get; set; }
 
         [DisplayFormat(DataFormatString = "{0:dd-MMM-yyyy}", ApplyFormatInEditMode = true)]
-        [Display(Name = "PO Date")]
-        public System.DateTime SalesDate { get; set; }
+        [Display(Name = "SO Date")]
+        public DateTime SalesDate { get; set; }
 
         [Required(ErrorMessage = "Required")]
         [Display(Name = "Customer / Location")]

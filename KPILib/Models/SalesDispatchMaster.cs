@@ -108,7 +108,7 @@ namespace KPILib.Models
         [Required(ErrorMessage = "Required")]
         public decimal? TransportationCharge { get; set; }
         [Required(ErrorMessage = "Required")]
-        public DateTime DispatchDate { get; set; }
+        public DateTime DispatchDate { get; set; } = DateTime.UtcNow;
         public string DocketNo { get; set; }
         public string VehicleNo { get; set; }
         public string DispatchStatus { get; set; }

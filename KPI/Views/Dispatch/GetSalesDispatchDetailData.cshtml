@@ -119,7 +119,7 @@
             <div class="col-md-3">
                 <div class="form-group">
                     <label>Dispatch Date</label>
-                    @Html.TextBoxFor(modelItem => modelItem.DispatchDate, "{0:dd/MMM/yyyy}", new { @class = "form-control datepicker", @placeholder = "Select Date Of Dispatch", @readonly = "readonly" })
+                    @Html.TextBoxFor(modelItem => modelItem.DispatchDate, "{0:dd-MMM-yyyy}", new { @class = "form-control datepicker", @placeholder = "Select Date Of Dispatch", @readonly = "readonly" })
                     @Html.ValidationMessageFor(model => model.DispatchDate, "", new { @class = "text-danger" })
                 </div>
             </div>
