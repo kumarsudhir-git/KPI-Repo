@@ -266,15 +266,24 @@ namespace KPILib.Models
     public class RMInventoryRejectionMaterialModel
     {
         public int RejectionMaterialId { get; set; }
+        
+        [Required(ErrorMessage = "Required")]
         [Display(Name = "Customer")]
         public int? CustomerId { get; set; }
         public string CustomerName { get; set; }
+
+        [Required(ErrorMessage = "Required")]
         [Display(Name = "Product")]
         public int? ProductId { get; set; }
+
         [Display(Name = "Product Name")]
         public string ProductName { get; set; }
+
+        [Required(ErrorMessage = "Required")]
         [Display(Name = "Rejection Reason")]
         public string ReasonForRejection { get; set; }
+
+        [Required(ErrorMessage = "Required")]
         [Display(Name = "Qty Received (in Kgs)")]
         public decimal? QtyReceived { get; set; }
         [Display(Name = "Location")]

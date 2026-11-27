@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<KPILib.Models.RMInventoryFinishedGoodModel>
+@using KPI.Classes
 
 @{
     ViewBag.Title = "GetAllFinishedGood";
@@ -93,7 +94,7 @@
                     <td>
                         @if (item.AddedOn != DateTime.MinValue)
                         {
-                            <span>@item.AddedOn.ToShortDateString()</span>
+                            <span>@item.AddedOn.DefaultDateFormat()</span>
                         }
                     </td>
                     <td>
@@ -102,7 +103,7 @@
                     <td>
                         @if (item.ModifiedOn.HasValue && item.ModifiedOn.Value != DateTime.MinValue)
                         {
-                            <span>@item.ModifiedOn.Value.ToShortDateString()</span>
+                            <span>@item.ModifiedOn.Value.DefaultDateFormat()</span>
                         }
                     </td>
                     <td>

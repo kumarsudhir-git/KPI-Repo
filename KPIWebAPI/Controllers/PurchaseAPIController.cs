@@ -192,6 +192,7 @@ namespace KPIWebAPI.Controllers
                     o.Materials = materials;
                     o.Status = data.PurchaseStatusMaster.PurchaseStatus;
                     o.User = data.UserMaster.Username;
+                    o.Consignor = vendorMaster?.VendorName;
                     o.CompanyLocation = vendorMaster?.Address;
                     o.FinalAmountInWords = CommonFunctions.ConvertAmountToWords(data.FinalAmount ?? 0);
 

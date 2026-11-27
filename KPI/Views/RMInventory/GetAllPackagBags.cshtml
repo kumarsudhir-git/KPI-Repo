@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<KPILib.Models.RMInventoryPackageBagsModel>
+@using KPI.Classes
 
 @{
     ViewBag.Title = "GetAllPackagBags";
@@ -33,8 +34,8 @@
                     @Html.DisplayNameFor(model => model.MinOrderLevel)
                 </th>
                 @*<th>
-                    @Html.DisplayNameFor(model => model.ColorId)
-                </th>*@
+                        @Html.DisplayNameFor(model => model.ColorId)
+                    </th>*@
                 <th>
                     @Html.DisplayNameFor(model => model.LocationId)
                 </th>
@@ -76,8 +77,8 @@
                         @Html.DisplayFor(modelItem => item.MinOrderLevel)
                     </td>
                     @*<td>
-                        @Html.DisplayFor(modelItem => item.ColorName)
-                    </td>*@
+                            @Html.DisplayFor(modelItem => item.ColorName)
+                        </td>*@
                     <td>
                         @Html.DisplayFor(modelItem => item.LocationName)
                     </td>
@@ -93,7 +94,7 @@
                     <td>
                         @if (item.AddedOn != DateTime.MinValue)
                         {
-                            <span>@item.AddedOn.ToShortDateString()</span>
+                            <span>@item.AddedOn.DefaultDateFormat()</span>
                         }
                     </td>
                     <td>
@@ -102,7 +103,7 @@
                     <td>
                         @if (item.ModifiedOn.HasValue && item.ModifiedOn != DateTime.MinValue)
                         {
-                            <span>@item.ModifiedOn.Value.ToShortDateString()</span>
+                            <span>@item.ModifiedOn.Value.DefaultDateFormat()</span>
                         }
                     </td>
                     <td>

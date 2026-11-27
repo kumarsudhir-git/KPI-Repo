@@ -368,14 +368,13 @@
                 <table class="info-table">
                     <tr>
                         <td width="65%">
-                            <div class="section-title">Consignee (Ship to)</div>
                             @{
                                 string consigneeName = "KHATRI PLASTIC INDUSTRIES PVT. LTD.";
                                 if (!string.IsNullOrEmpty(Model.Consignee))
                                 {
                                     consigneeName = Model.Consignee;
                                 }
-                                <span>@consigneeName</span>
+                                <div class="section-title">Consignee (Ship to) - <b>@consigneeName</b></div>
                             }
                         </td>
 
@@ -387,7 +386,7 @@
 
                     <tr>
                         <td>
-                            <div class="section-title">Supplier (Bill from)</div>
+                            <div class="section-title">Supplier (Bill from) - <b>@Model.Consignor</b></div>
                             @Model.CompanyLocation
                         </td>
                     </tr>
@@ -402,7 +401,7 @@
                             <th width="14%">Quantity</th>
                             <th width="9%">Rate</th>
                             <th width="7%">Per</th>
-                            <th width="9%">Discount</th>
+                            <th width="12%">Discount</th>
                             <th width="14%">Amount</th>
                         </tr>
                     </thead>

@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<KPILib.Models.RMInventoryRejectionMaterialModel>
+@using KPI.Classes
 
 @{
     ViewBag.Title = "GetAllRejectionMaterials";
@@ -79,7 +80,7 @@
                     <td>
                         @if (item.CreatedOn != DateTime.MinValue)
                         {
-                            <span>@item.CreatedOn.ToShortDateString()</span>
+                            <span>@item.CreatedOn.DefaultDateFormat()</span>
                         }
                     </td>
                     <td>
@@ -88,7 +89,7 @@
                     <td>
                         @if (item.UpdatedOn.HasValue && item.UpdatedOn.Value != DateTime.MinValue)
                         {
-                            <span>@item.UpdatedOn.Value.ToShortDateString()</span>
+                            <span>@item.UpdatedOn.Value.DefaultDateFormat()</span>
                         }
                     </td>
                     <td>

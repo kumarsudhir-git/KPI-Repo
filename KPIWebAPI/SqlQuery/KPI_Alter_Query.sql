@@ -1203,3 +1203,11 @@ VALUES (90,'Partial In Stock',GETDATE()),
 EXEC sp_rename 'SalesDispatchTransporterDetails.SalesDetailsID', 'SalesID', 'COLUMN';
 
 -----------------------------------------------------------------END-------------------------------------------------------------------
+
+----------------------------------------------------------------23-08-2026-------------------------------------------------------------------
+
+INSERT INTO LookUpMaster (LookUpType,LookUpName,LookUpValue,Description,IsActive,CreatedBy,CreatedDate)
+VALUES
+('ItemType','Bora','IT009','ItemType',1,1001,GETDATE())
+
+------------------------------------------------------------------END--------------------------------------------------------------------------

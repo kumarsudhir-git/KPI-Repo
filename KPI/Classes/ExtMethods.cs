@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 
 namespace KPI.Classes
 {
@@ -9,12 +6,12 @@ namespace KPI.Classes
     {
         public static string DefaultDateFormat(this DateTime dt)
         {
-            return dt.ToString("dd-MMM-yyyy");
+            return dt.ToString("dd-MM-yyyy");
         }
 
         public static string DefaultDateTimeFormat(this DateTime dt)
         {
-            return dt.ToString("dd-MMM-yyyy hh:mm:ss tt");
+            return dt.ToString("dd-MM-yyyy hh:mm:ss tt");
         }
     }
 }
