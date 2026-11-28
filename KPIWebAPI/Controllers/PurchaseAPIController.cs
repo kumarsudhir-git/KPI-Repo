@@ -172,7 +172,7 @@ namespace KPIWebAPI.Controllers
 
                 #region get all RawMaterial for ddl
                 var Materials = db.RawMaterialMasters.Where(x => !x.IsDiscontinued).OrderBy(x => x.RawMaterialName).ToList();
-                List<KPILib.Models.KeyValuePair> materials = new List<KPILib.Models.KeyValuePair>();
+                List<KeyValuePair> materials = new List<KeyValuePair>();
                 foreach (var obj in Materials)
                 {
                     var o = new KeyValuePair { Key = obj.RawMaterialID, Value = obj.RawMaterialName };
