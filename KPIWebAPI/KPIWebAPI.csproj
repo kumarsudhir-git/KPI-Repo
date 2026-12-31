@@ -476,6 +476,8 @@
       <DependentUpon>KPIDB.edmx</DependentUpon>
       <LastGenOutput>KPIDB.cs</LastGenOutput>
     </Content>
+    <Content Include="SqlQuery\20261226_AddProductToPurchaseDetails.sql" />
+    <Content Include="SqlQuery\20261231_AddCompanyFieldsToPurchaseMaster.sql" />
     <Content Include="SqlQuery\KPI_Alter_Query.sql" />
     <Content Include="Templates\EMAIL_PO_INVITE.txt" />
     <Content Include="Templates\PRINT_LABEL_MAIN.html" />

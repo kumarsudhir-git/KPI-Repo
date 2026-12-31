@@ -374,7 +374,11 @@
                                 {
                                     consigneeName = Model.Consignee;
                                 }
-                                <div class="section-title">Consignee (Ship to) - <b>@consigneeName</b></div>
+                                <div class="section-title">Consignee - <b>@consigneeName</b></div>
+                                if (!string.IsNullOrWhiteSpace(Model.ConsigneeAddress))
+                                {
+                                    <div>@Model.ConsigneeAddress</div>
+                                }
                             }
                         </td>
 

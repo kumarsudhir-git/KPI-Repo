@@ -13,10 +13,8 @@
                 @Html.DisplayFor(model => model.PurchaseDetailsID)
             </td>*@
         <td>
-            @*@Html.DropDownListFor(model => model.RawMatarialID, ViewBag.Materials as SelectList, "--Select Raw Material--", new { @class = "form-control" })*@
-
-            @Html.DropDownListFor(model => model.RawMatarialID, ViewBag.Materials as SelectList, new { @class = "form-control material-dropdown", @style = "min-width:150px;", @required = "required" })
-            @Html.ValidationMessage("Required", "", new { @class = "text-danger" })
+            @Html.DropDownListFor(model => model.SelectedItemKey, ViewBag.Items as IEnumerable<SelectListItem>, "--Select Item--", new { @class = "form-control material-dropdown purchase-item-dropdown", @style = "min-width:220px;", @required = "required" })
+            @Html.ValidationMessage("SelectedItemKey", "", new { @class = "text-danger" })
         </td>
         <td>
             @Html.DropDownListFor(model => model.ItemType, null, "--Select--", new { @class = "form-control material-dropdown", @style = "min-width:150px;", @required = "required" })
@@ -54,6 +52,6 @@
     function calcKgs(ctrl) {
         var qty = parseInt(ctrl.value);
         var qtyBags = ctrl.parentElement.nextElementSibling.childNodes[1];  //document.getElementById("lblQtyKgs");
-        qtyBags.innerText = qty / @KPILib.ApplicationConstants.RM_CAPACITY_PER_BAG_INKG;
+        qtyBags.innerText = qty / @(KPILib.ApplicationConstants.RM_CAPACITY_PER_BAG_INKG);
     }
 </script>

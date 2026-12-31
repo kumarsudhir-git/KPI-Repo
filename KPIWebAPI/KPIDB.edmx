@@ -430,7 +430,8 @@
           </Key>
           <Property Name="PurchaseDetailsID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="PurchaseID" Type="int" Nullable="false" />
-          <Property Name="RawMatarialID" Type="int" Nullable="false" />
+          <Property Name="RawMatarialID" Type="int" />
+          <Property Name="ProductID" Type="int" />
           <Property Name="Qty" Type="int" Nullable="false" />
           <Property Name="Instructions" Type="varchar(max)" />
           <Property Name="RcvdQty" Type="int" Nullable="false" />
@@ -444,6 +445,8 @@
           <Property Name="PurchaseID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="PurchaseDate" Type="datetime" Nullable="false" />
           <Property Name="CompanyLocationID" Type="int" Nullable="false" />
+          <Property Name="CompanyID" Type="int" />
+          <Property Name="CompanyLocationMasterID" Type="int" />
           <Property Name="Instructions" Type="varchar(max)" Nullable="false" />
           <Property Name="PurchaseStatusID" Type="int" Nullable="false" />
           <Property Name="UserID" Type="int" Nullable="false" />
@@ -1231,7 +1234,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_PurchaseDetails_RawMaterialMaster">
-          <End Role="RawMaterialMaster" Type="Self.RawMaterialMaster" Multiplicity="1" />
+          <End Role="RawMaterialMaster" Type="Self.RawMaterialMaster" Multiplicity="0..1" />
           <End Role="PurchaseDetails" Type="Self.PurchaseDetails" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RawMaterialMaster">
@@ -2780,7 +2783,8 @@
           </Key>
           <Property Name="PurchaseDetailsID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="PurchaseID" Type="Int32" Nullable="false" />
-          <Property Name="RawMatarialID" Type="Int32" Nullable="false" />
+          <Property Name="RawMatarialID" Type="Int32" />
+          <Property Name="ProductID" Type="Int32" />
           <Property Name="Qty" Type="Int32" Nullable="false" />
           <Property Name="Instructions" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="RcvdQty" Type="Int32" Nullable="false" />
@@ -2797,6 +2801,8 @@
           <Property Name="PurchaseID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="PurchaseDate" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="CompanyLocationID" Type="Int32" Nullable="false" />
+          <Property Name="CompanyID" Type="Int32" />
+          <Property Name="CompanyLocationMasterID" Type="Int32" />
           <Property Name="Instructions" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="false" />
           <Property Name="PurchaseStatusID" Type="Int32" Nullable="false" />
           <Property Name="UserID" Type="Int32" Nullable="false" />
@@ -3712,7 +3718,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_PurchaseDetails_RawMaterialMaster">
-          <End Type="KPIWebAPI.RawMaterialMaster" Role="RawMaterialMaster" Multiplicity="1" />
+          <End Type="KPIWebAPI.RawMaterialMaster" Role="RawMaterialMaster" Multiplicity="0..1" />
           <End Type="KPIWebAPI.PurchaseDetail" Role="PurchaseDetail" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="RawMaterialMaster">
@@ -4555,6 +4561,7 @@
                 <ScalarProperty Name="RcvdQty" ColumnName="RcvdQty" />
                 <ScalarProperty Name="Instructions" ColumnName="Instructions" />
                 <ScalarProperty Name="Qty" ColumnName="Qty" />
+                <ScalarProperty Name="ProductID" ColumnName="ProductID" />
                 <ScalarProperty Name="RawMatarialID" ColumnName="RawMatarialID" />
                 <ScalarProperty Name="PurchaseID" ColumnName="PurchaseID" />
                 <ScalarProperty Name="PurchaseDetailsID" ColumnName="PurchaseDetailsID" />
@@ -4577,6 +4584,8 @@
                 <ScalarProperty Name="UserID" ColumnName="UserID" />
                 <ScalarProperty Name="PurchaseStatusID" ColumnName="PurchaseStatusID" />
                 <ScalarProperty Name="Instructions" ColumnName="Instructions" />
+                <ScalarProperty Name="CompanyLocationMasterID" ColumnName="CompanyLocationMasterID" />
+                <ScalarProperty Name="CompanyID" ColumnName="CompanyID" />
                 <ScalarProperty Name="CompanyLocationID" ColumnName="CompanyLocationID" />
                 <ScalarProperty Name="PurchaseDate" ColumnName="PurchaseDate" />
                 <ScalarProperty Name="PurchaseID" ColumnName="PurchaseID" />

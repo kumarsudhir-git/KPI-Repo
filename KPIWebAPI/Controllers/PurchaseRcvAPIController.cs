@@ -109,8 +109,10 @@ namespace KPIWebAPI.Controllers
                     {
                         var itm = new KPILib.Models.PurchaseRcvDet();
                         itm.PurchaseDetailsID = item.PurchaseDetailsID;
-                        itm.RawMatarialID = item.RawMatarialID;
-                        itm.RawMatarialName = item.RawMaterialMaster.RawMaterialName;
+                        itm.RawMatarialID = item.RawMatarialID.GetValueOrDefault();
+                        itm.RawMatarialName = item.RawMatarialID.HasValue
+                            ? item.RawMaterialMaster.RawMaterialName
+                            : db.ProductMasters.Where(product => product.ProductID == item.ProductID).Select(product => product.ProductName).Single();
                         itm.Qty = item.Qty;
                         itm.QtyRcvdSoFar = allRcvd.Where(x => x.PurchaseDetailsID == item.PurchaseDetailsID).Sum(x => x.Qty);
                         itm.QtyBalance = itm.Qty - itm.QtyRcvdSoFar;
@@ -186,6 +188,14 @@ namespace KPIWebAPI.Controllers
 
             lock (myLock)
             {
+                if (data.LineItems != null && data.LineItems.Any(line => line.QtyRcvdNow > 0 &&
+                    db.PurchaseDetails.Any(detail => detail.PurchaseDetailsID == line.PurchaseDetailsID && detail.ProductID.HasValue)))
+                {
+                    returnValue.Response.ResponseCode = 400;
+                    returnValue.Response.ResponseMsg = "Product line items cannot be received through raw-material receiving.";
+                    return Json(returnValue);
+                }
+
                 using (var transaction = db.Database.BeginTransaction())
                 {
                     try
@@ -530,8 +540,10 @@ namespace KPIWebAPI.Controllers
                     {
                         var itm = new KPILib.Models.PurchaseRcvDet();
                         itm.PurchaseDetailsID = item.PurchaseDetailsID;
-                        itm.RawMatarialID = item.RawMatarialID;
-                        itm.RawMatarialName = item.RawMaterialMaster.RawMaterialName;
+                        itm.RawMatarialID = item.RawMatarialID.GetValueOrDefault();
+                        itm.RawMatarialName = item.RawMatarialID.HasValue
+                            ? item.RawMaterialMaster.RawMaterialName
+                            : db.ProductMasters.Where(product => product.ProductID == item.ProductID).Select(product => product.ProductName).Single();
                         itm.Qty = item.Qty;
                         itm.QtyRcvdSoFar = allRcvd.Where(x => x.PurchaseDetailsID == item.PurchaseDetailsID).Sum(x => x.Qty);
                         itm.QtyBalance = itm.Qty - itm.QtyRcvdSoFar;

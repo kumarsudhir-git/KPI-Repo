@@ -24,6 +24,8 @@ namespace KPIWebAPI
         public int PurchaseID { get; set; }
         public System.DateTime PurchaseDate { get; set; }
         public int CompanyLocationID { get; set; }
+        public Nullable<int> CompanyID { get; set; }
+        public Nullable<int> CompanyLocationMasterID { get; set; }
         public string Instructions { get; set; }
         public int PurchaseStatusID { get; set; }
         public int UserID { get; set; }

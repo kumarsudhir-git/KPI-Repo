@@ -29,9 +29,34 @@ namespace KPIWebAPI.Controllers
                                                     .ThenBy(pm => pm.PONumber == null) // Then by PO number
                                                     .ThenBy(pm => pm.PONumber) // Then by PO number
                                                     .ToList();
+                var companyLocationIds = data
+                    .Where(purchase => purchase.CompanyLocationMasterID.HasValue)
+                    .Select(purchase => purchase.CompanyLocationMasterID.Value)
+                    .Distinct()
+                    .ToList();
+                var companyLocations = (from location in db.CompanyLocationMasters
+                                        join company in db.CompanyMasters on location.CompanyID equals company.CompanyID
+                                        where companyLocationIds.Contains(location.CompanyLocationID)
+                                        select new
+                                        {
+                                            location.CompanyLocationID,
+                                            location.CompanyID,
+                                            company.CompanyName,
+                                            location.LocationName,
+                                            location.Address
+                                        }).ToList()
+                    .ToDictionary(location => location.CompanyLocationID);
+
                 foreach (var obj in data)
                 {
                     var o = mapper.Map<PurchaseMaster, KPILib.Models.PurchaseMaster>(obj);
+                    if (obj.CompanyID.HasValue && obj.CompanyLocationMasterID.HasValue &&
+                        companyLocations.TryGetValue(obj.CompanyLocationMasterID.Value, out var selectedLocation) &&
+                        selectedLocation.CompanyID == obj.CompanyID.Value)
+                    {
+                        o.Consignee = selectedLocation.CompanyName + " - " + selectedLocation.LocationName;
+                        o.ConsigneeAddress = selectedLocation.Address;
+                    }
                     //o.CompanyLocation = obj.CompanyLocationMaster.CompanyMaster.CompanyName + " [" + obj.CompanyLocationMaster.LocationName + "]";
                     VendorMaster vendorMaster = CommonFunctions.GetVendorDetailsFromId(o.CompanyLocationID);
                     if (vendorMaster != null)
@@ -100,7 +125,7 @@ namespace KPIWebAPI.Controllers
                                PurchaseDetailsInstructions = pd.Instructions.Replace("\n", "..."),
                                PurchaseMasterInstructions = pm.Instructions.Replace("\n", "..."),
                                Qty = pd.Qty,    // * RM_BAG_CAPACITY,
-                               RawMaterialID = pd.RawMatarialID,
+                               RawMaterialID = pd.RawMatarialID.Value,
                                RawMaterialName = rm.RawMaterialName,
                                Status = pm.PurchaseStatusMaster.PurchaseStatus,
                                User = usr.Username
@@ -188,6 +213,26 @@ namespace KPIWebAPI.Controllers
                     VendorMaster vendorMaster = CommonFunctions.GetVendorDetailsFromId(data.CompanyLocationID);
 
                     var o = mapper.Map<PurchaseMaster, KPILib.Models.PurchaseMaster>(data);
+                    if (data.CompanyID.HasValue && data.CompanyLocationMasterID.HasValue)
+                    {
+                        var consigneeDetails = (from company in db.CompanyMasters
+                                                join location in db.CompanyLocationMasters on company.CompanyID equals location.CompanyID
+                                                where company.CompanyID == data.CompanyID.Value &&
+                                                      location.CompanyLocationID == data.CompanyLocationMasterID.Value
+                                                select new
+                                                {
+                                                    company.CompanyName,
+                                                    location.LocationName,
+                                                    location.Address
+                                                }).SingleOrDefault();
+
+                        if (consigneeDetails != null)
+                        {
+                            o.Consignee = consigneeDetails.CompanyName + " - " + consigneeDetails.LocationName;
+                            o.ConsigneeAddress = consigneeDetails.Address;
+                        }
+                    }
+
                     //o.Locations = compLocations;
                     o.Materials = materials;
                     o.Status = data.PurchaseStatusMaster.PurchaseStatus;
@@ -211,7 +256,9 @@ namespace KPIWebAPI.Controllers
                     foreach (var item in data.PurchaseDetails)
                     {
                         var lineItem = mapper.Map<PurchaseDetail, KPILib.Models.PurchaseDetails>(item);
-                        lineItem.RawMatarialName = item.RawMaterialMaster.RawMaterialName;
+                        lineItem.RawMatarialName = item.RawMatarialID.HasValue
+                            ? item.RawMaterialMaster.RawMaterialName
+                            : db.ProductMasters.Where(product => product.ProductID == item.ProductID).Select(product => product.ProductName).Single();
                         if (!string.IsNullOrEmpty(item.ItemType))
                         {
                             lineItem.ItemTypeName = CommonFunctions.GetLookUpMasterDataFromLookupCode(item.ItemType)?.LookUpName;
@@ -263,12 +310,28 @@ namespace KPIWebAPI.Controllers
 
             try
             {
-                var o = mapper.Map<KPILib.Models.PurchaseMaster, PurchaseMaster>(data);
-                foreach (var item in data.LineItems.Where(x => x.RawMatarialID != 0))
+                if (!HasValidCompanyLocation(data.CompanyID, data.CompanyLocationMasterID))
                 {
+                    returnValue.Response.ResponseCode = 400;
+                    returnValue.Response.ResponseMsg = "Select an active company and a location belonging to that company.";
+                    return Json(returnValue);
+                }
+
+                if (!HasValidPurchaseItems(data.LineItems))
+                {
+                    returnValue.Response.ResponseCode = 400;
+                    returnValue.Response.ResponseMsg = "Each purchase line must select exactly one valid raw material or product.";
+                    return Json(returnValue);
+                }
+
+                var o = mapper.Map<KPILib.Models.PurchaseMaster, PurchaseMaster>(data);
+                foreach (var item in data.LineItems.Where(x => x.RawMatarialID != 0 || x.ProductID != 0))
+                {
+                    var isProduct = item.ProductID > 0;
                     o.PurchaseDetails.Add(new PurchaseDetail
                     {
-                        RawMatarialID = item.RawMatarialID,
+                        RawMatarialID = isProduct ? (int?)null : item.RawMatarialID,
+                        ProductID = isProduct ? (int?)item.ProductID : null,
                         ItemType = item.ItemType,
                         RMGrade = item.RMGrade,
                         Qty = item.Qty
@@ -320,8 +383,17 @@ namespace KPIWebAPI.Controllers
                 var o = db.PurchaseMasters.SingleOrDefault(x => x.PurchaseID == data.PurchaseID);
                 if (o != null)
                 {
+                    if (!HasValidCompanyLocation(data.CompanyID, data.CompanyLocationMasterID))
+                    {
+                        returnValue.Response.ResponseCode = 400;
+                        returnValue.Response.ResponseMsg = "Select an active company and a location belonging to that company.";
+                        return Json(returnValue);
+                    }
+
                     o.PONumber = data.PONumber;
                     o.CompanyLocationID = data.CompanyLocationID;
+                    o.CompanyID = data.CompanyID;
+                    o.CompanyLocationMasterID = data.CompanyLocationMasterID;
                     o.Instructions = data.Instructions;
                     o.PurchaseDate = data.PurchaseDate;
                     o.DelieveryDueDate = data.DelieveryDueDate;
@@ -335,6 +407,12 @@ namespace KPIWebAPI.Controllers
                     o.TermsOfDelivery = data.TermsOfDelivery;
                     o.Instructions = !string.IsNullOrEmpty(data.Instructions) ? data.Instructions : "";
                     o.PurchaseStatusID = 10;    //Ack Pending
+                    if (!HasValidPurchaseItems(data.LineItems))
+                    {
+                        returnValue.Response.ResponseCode = 400;
+                        returnValue.Response.ResponseMsg = "Each purchase line must select exactly one valid raw material or product.";
+                        return Json(returnValue);
+                    }
 
                     //o.PurchaseDetails.Clear();
 
@@ -342,13 +420,15 @@ namespace KPIWebAPI.Controllers
                     //    //o.PurchaseDetails.Remove(item);
                     //    db.Entry(item).State = System.Data.Entity.EntityState.Deleted;
 
-                    foreach (var item in data.LineItems.Where(x => x.RawMatarialID != 0))
+                    foreach (var item in data.LineItems.Where(x => x.RawMatarialID != 0 || x.ProductID != 0))
                     {
+                        var isProduct = item.ProductID > 0;
                         if (item.PurchaseDetailsID == 0)
                         {
                             o.PurchaseDetails.Add(new PurchaseDetail
                             {
-                                RawMatarialID = item.RawMatarialID,
+                                RawMatarialID = isProduct ? (int?)null : item.RawMatarialID,
+                                ProductID = isProduct ? (int?)item.ProductID : null,
                                 ItemType = item.ItemType,
                                 RMGrade = item.RMGrade,
                                 Qty = item.Qty,
@@ -360,7 +440,8 @@ namespace KPIWebAPI.Controllers
                             var existingItem = o.PurchaseDetails.FirstOrDefault(x => x.PurchaseDetailsID == item.PurchaseDetailsID);
                             if (existingItem != null)
                             {
-                                existingItem.RawMatarialID = item.RawMatarialID;
+                                existingItem.RawMatarialID = isProduct ? (int?)null : item.RawMatarialID;
+                                existingItem.ProductID = isProduct ? (int?)item.ProductID : null;
                                 existingItem.ItemType = item.ItemType;
                                 existingItem.RMGrade = item.RMGrade;
                                 existingItem.Qty = item.Qty;
@@ -401,6 +482,28 @@ namespace KPIWebAPI.Controllers
             }
 
             return Json(returnValue);
+        }
+
+        private bool HasValidCompanyLocation(int? companyId, int? companyLocationId)
+        {
+            if (!companyId.HasValue || !companyLocationId.HasValue ||
+                !CommonFunctions.GetCompanyMasterList().Any(company => company.CompanyID == companyId.Value))
+            {
+                return false;
+            }
+
+            return db.CompanyLocationMasters.Any(location =>
+                location.CompanyLocationID == companyLocationId.Value &&
+                location.CompanyID == companyId.Value &&
+                !location.IsDiscontinued);
+        }
+
+        private static bool HasValidPurchaseItems(IEnumerable<KPILib.Models.PurchaseDetails> items)
+        {
+            return items != null && items.All(item => item != null &&
+                (item.ProductID > 0 && item.RawMatarialID == 0 && !string.IsNullOrWhiteSpace(item.ItemType)) ||
+                (item.RawMatarialID > 0 && item.ProductID == 0 && !string.IsNullOrWhiteSpace(item.ItemType)) ||
+                (item.ProductID == 0 && item.RawMatarialID == 0));
         }
 
         [HttpGet]

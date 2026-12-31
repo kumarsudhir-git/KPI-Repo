@@ -19,16 +19,22 @@ namespace KPIWebAPI.Controllers
 
             try
             {
-                var comp = db.CompanyMasters.SingleOrDefault(x => x.CompanyID == id);   // && !x.IsDiscontinued
-                if (comp.CompanyID != 0)
+                var comp = db.CompanyMasters.SingleOrDefault(x => x.CompanyID == id);
+                if (comp == null)
                 {
-                    returnValue.comp = mapper.Map<CompanyMaster, KPILib.Models.Company>(comp);
-                    foreach (var obj in comp.CompanyLocationMasters.Where(x => !x.IsDiscontinued))
-                    {
-                        var o = mapper.Map<CompanyLocationMaster, KPILib.Models.CompanyLocation>(obj);
+                    returnValue.Response.ResponseCode = 404;
+                    returnValue.Response.ResponseMsg = "Company not found.";
+                    return Json(returnValue);
+                }
 
-                        returnValue.data.Add(o);
-                    }
+                returnValue.comp = mapper.Map<CompanyMaster, KPILib.Models.Company>(comp);
+                var locations = db.CompanyLocationMasters
+                    .Where(location => location.CompanyID == id && !location.IsDiscontinued)
+                    .ToList();
+                foreach (var obj in locations)
+                {
+                    var o = mapper.Map<CompanyLocationMaster, KPILib.Models.CompanyLocation>(obj);
+                    returnValue.data.Add(o);
                 }
 
                 returnValue.Response.IsSuccessful();

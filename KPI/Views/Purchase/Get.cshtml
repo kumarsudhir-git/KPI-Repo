@@ -124,6 +124,20 @@
                     </div>
                     <div class="col-md-3 col-sm-12">
                         <div class="form-group">
+                            @Html.LabelFor(model => model.CompanyID, htmlAttributes: new { @class = "control-label col-md-12" })
+                            @Html.DropDownListFor(model => model.CompanyID, null, "--Select Company--", new { @class = "form-control", @onchange = "LoadCompanyLocations(this)", @required = "required" })
+                            @Html.ValidationMessageFor(model => model.CompanyID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-12">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.CompanyLocationMasterID, htmlAttributes: new { @class = "control-label col-md-12" })
+                            @Html.DropDownListFor(model => model.CompanyLocationMasterID, null, "--Select Location--", new { @class = "form-control", @required = "required" })
+                            @Html.ValidationMessageFor(model => model.CompanyLocationMasterID, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-12">
+                        <div class="form-group">
                             @Html.Label("Is Vendor", new { @class = "control-label" })
                             <div class="">
                                 @Html.RadioButton("VendorType", "VD001", new { @onchange = "LoadVendorData(this)" })
@@ -189,7 +203,7 @@
                                         Purchase Detail ID
                                     </th>*@
                                 <th>
-                                    Raw Material
+                                    Item
                                 </th>
                                 <th>
                                     Item Type
@@ -299,6 +313,47 @@
         var selector = "#PurchaseOrderTbl tbody";
         AddLineItemRowGeneric(strURL, "GET", selector);
     };
+
+    function LoadCompanyLocations(obj) {
+        var companyId = $(obj).val();
+        var $location = $('#CompanyLocationMasterID');
+
+        $location.empty().append($('<option>', { value: '', text: '--Select Location--' }));
+        $location.prop('disabled', true);
+        if (!companyId) {
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("GetCompanyLocations", "Purchase")',
+            type: 'GET',
+            data: { id: companyId },
+            dataType: 'json',
+            success: function (locations) {
+                if ($('#CompanyID').val() !== companyId) {
+                    return;
+                }
+                if (!locations || locations.length === 0) {
+                    $location.append($('<option>', { value: '', text: '--No active locations--' }));
+                    return;
+                }
+                $.each(locations, function (index, location) {
+                    $location.append($('<option>', {
+                        value: location.CompanyLocationID,
+                        text: location.LocationName
+                    }));
+                });
+                $location.prop('disabled', false);
+            },
+            error: function (xhr, status, error) {
+                if ($('#CompanyID').val() !== companyId) {
+                    return;
+                }
+                console.error('Could not load company locations (' + xhr.status + '): ' + (xhr.responseText || error));
+                alert('Could not load company locations. Please try again.');
+            }
+        });
+    }
 
     function LoadVendorData(obj) {
 

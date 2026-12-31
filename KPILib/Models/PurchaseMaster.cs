@@ -19,6 +19,14 @@ namespace KPILib.Models
         [Display(Name = "Vendor / Location")]
         public int CompanyLocationID { get; set; }
 
+        [Required(ErrorMessage = "Select a company")]
+        [Display(Name = "Company")]
+        public int? CompanyID { get; set; }
+
+        [Required(ErrorMessage = "Select a company location")]
+        [Display(Name = "Company Location")]
+        public int? CompanyLocationMasterID { get; set; }
+
         [Display(Name = "Vendor / Location")]
         public string CompanyLocation { get; set; }
         [Required(ErrorMessage = "Required")]
@@ -63,6 +71,8 @@ namespace KPILib.Models
 
         [Display(Name = "Consignee")]
         public string Consignee { get; set; }
+
+        public string ConsigneeAddress { get; set; }
 
         //public List<KeyValuePair> Locations { get; set; }
 

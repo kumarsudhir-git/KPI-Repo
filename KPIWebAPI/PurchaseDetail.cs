@@ -22,7 +22,8 @@ namespace KPIWebAPI
     
         public int PurchaseDetailsID { get; set; }
         public int PurchaseID { get; set; }
-        public int RawMatarialID { get; set; }
+        public Nullable<int> RawMatarialID { get; set; }
+        public Nullable<int> ProductID { get; set; }
         public int Qty { get; set; }
         public string Instructions { get; set; }
         public int RcvdQty { get; set; }
